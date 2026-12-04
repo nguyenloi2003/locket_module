@@ -16,6 +16,10 @@ if (ua.includes("Locket")) {
         feature_gates: JSON.stringify({
             app_icon_picker: "enabled",
             camera_roll: "enabled",
+            camera_roll_video: "enabled",
+            camera_roll_video_upload: "enabled",
+            camera_roll_longer_video: "enabled",
+            longer_video_upload: "enabled",
             camera_theme: "enabled",
             locket_views: "enabled",
             long_captions: "enabled",
@@ -336,12 +340,17 @@ if (ua.includes("Locket")) {
         "max_camera_filters": "83"
     });
 
+    var videoDurationSeconds = 60.0;
+    var videoDurationText = videoDurationSeconds.toFixed(1);
+    var originalCameraRollConfig = {};
+    try { originalCameraRollConfig = JSON.parse(obj.entries.camera_roll || "{}"); } catch (e) {}
+
     Object.assign(obj.entries, {
         camera: JSON.stringify({
-            gold_max_duration: 30.0,
-            goldMaxDuration: 30.0,
-            max_duration: 30.0,
-            maxDuration: 30.0,
+            gold_max_duration: videoDurationSeconds,
+            goldMaxDuration: videoDurationSeconds,
+            max_duration: videoDurationSeconds,
+            maxDuration: videoDurationSeconds,
             ultra_wide: true,
             ultraWide: true,
             volume_button: true,
@@ -353,20 +362,21 @@ if (ua.includes("Locket")) {
             quality_mbps: 0.9,
             qualityMbps: 0.9
         }),
-        camera_roll: JSON.stringify({
-            gold_max_duration: 30.0,
-            goldMaxDuration: 30.0,
-            video_max_duration: 30.0,
-            videoMaxDuration: 30.0,
-            max_duration: 30.0,
-            maxDuration: 30.0,
-            trim_max_duration: 30.0,
-            trimMaxDuration: 30.0,
-            camera_roll_max_duration: 30.0,
+        camera_roll: JSON.stringify(Object.assign({}, originalCameraRollConfig, {
+            gold_max_duration: videoDurationSeconds,
+            goldMaxDuration: videoDurationSeconds,
+            video_max_duration: videoDurationSeconds,
+            videoMaxDuration: videoDurationSeconds,
+            max_duration: videoDurationSeconds,
+            maxDuration: videoDurationSeconds,
+            trim_max_duration: videoDurationSeconds,
+            trimMaxDuration: videoDurationSeconds,
+            camera_roll_max_duration: videoDurationSeconds,
+            camera_roll_video_max_duration: videoDurationSeconds,
             quality_mbps: 0.9,
             qualityMbps: 0.9,
             flash_button: true
-        }),
+        })),
         live_photos: JSON.stringify({
             capture: true,
             viewing: true,
@@ -380,15 +390,15 @@ if (ua.includes("Locket")) {
         camera_roll_video_upload_enabled: "true",
         internal_camera_roll_video_upload_enabled: "true",
         longer_camera_roll_videos_enabled: "true",
-        camera_roll_video_max_duration: "30.0",
-        camera_roll_max_duration: "30.0",
-        camera_roll_duration: "30.0",
-        max_video_duration: "30.0",
-        video_max_duration: "30.0",
-        video_trim_max_duration: "30.0",
-        trim_max_duration: "30.0",
-        gold_max_duration: "30.0",
-        goldMaxDuration: "30.0",
+        camera_roll_video_max_duration: videoDurationText,
+        camera_roll_max_duration: videoDurationText,
+        camera_roll_duration: videoDurationText,
+        max_video_duration: videoDurationText,
+        video_max_duration: videoDurationText,
+        video_trim_max_duration: videoDurationText,
+        trim_max_duration: videoDurationText,
+        gold_max_duration: videoDurationText,
+        goldMaxDuration: videoDurationText,
         video_quality_mbps: "0.9",
         video_sound_enabled: "true",
         microphone_enabled: "true",
