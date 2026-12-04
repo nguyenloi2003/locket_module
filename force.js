@@ -376,34 +376,34 @@ if (ua.includes("Locket")) {
             "good_morning", "goodnight", "ootd", "miss_you", "custom", "phunu_2010", "halloween_2026"
         ]),
         overlay_items: JSON.stringify([
-            // {
-            //     section: "🎨 General",
-            //     items: [
-            //         { overlay_id: "caption:standard", source: "local", caption: { type: "standard" } },
-            //         { overlay_id: "caption:review", source: "local", caption: { type: "review" } },
-            //         { overlay_id: "caption:music", source: "local", caption: { type: "music" } },
-            //         { overlay_id: "caption:location", source: "local", caption: { type: "location" } },
-            //         { overlay_id: "caption:weather", source: "local", caption: { type: "weather" } },
-            //         { overlay_id: "caption:time", source: "local", caption: { type: "time" } },
-            //         { overlay_id: "caption:streak", source: "local", caption: { type: "streak" } },
-            //         { overlay_id: "caption:star_sign", source: "local", caption: { type: "star_sign" } },
-            //         { overlay_id: "caption:poll", source: "local", caption: { type: "poll" } },
-            //         { overlay_id: "caption:color_palette", source: "local", caption: { type: "color_palette" } },
-            //         { overlay_id: "caption:locket_count", source: "local", caption: { type: "locket_count" } }
-            //     ]
-            // },
-            // {
-            //     section: "🎨 Holiday Caption",
-            //     items: [
-            //         { overlay_id: "caption:halloween_2026", source: "remote", caption: { background: { colors: ["#150804", "#C8540D"] }, icon: { data: "🎃", type: "emoji" }, max_lines: 1, text: "Halloween", localized_text: { en: "Halloween", vn: "Halloween" }, text_color: "#FFB182", type: "static_content" } },
-            //         { overlay_id: "caption:autumn_2026", source: "remote", caption: { background: { colors: ["#FFE0A0", "#F6A53A"] }, icon: { data: "🍂", type: "emoji" }, max_lines: 1, text: "Xin chào Mùa Thu", localized_text: { en: "Xin chào Mùa Thu", vn: "Xin chào Mùa Thu" }, text_color: "#FFFFFF", type: "static_content" } },
-            //         { overlay_id: "caption:christmas_eve_2026", source: "remote", caption: { background: { colors: ["#2FA85F", "#176B3A"] }, icon: { data: "🕯️", type: "emoji" }, max_lines: 1, text: "Giáng sinh an lành", localized_text: { en: "Giáng sinh an lành", vn: "Giáng sinh an lành" }, text_color: "#FFFFFF", type: "static_content" } },
-            //         { overlay_id: "caption:christmas_day_2026", source: "remote", caption: { background: { colors: ["#E53935", "#A81818"] }, icon: { data: "🎄", type: "emoji" }, max_lines: 1, text: "Giáng sinh an lành", localized_text: { en: "Giáng sinh an lành", vn: "Giáng sinh an lành" }, text_color: "#FFFFFF", type: "static_content" } },
-            //         { overlay_id: "caption:new_years_eve_2026", source: "remote", caption: { background: { colors: ["#FFC64B", "#FFEDBF"] }, icon: { data: "🥂", type: "emoji" }, max_lines: 1, text: "Xin chào 2027!", localized_text: { en: "Xin chào 2027!", vn: "Xin chào 2027!" }, text_color: "#643F00", type: "static_content" } },
-            //         { overlay_id: "caption:new_years_day_2027", source: "remote", caption: { background: { colors: ["#3B00EC", "#823FFF"] }, icon: { data: "💫", type: "emoji" }, max_lines: 1, text: "Xin chào 2027!", localized_text: { en: "Xin chào 2027!", vn: "Xin chào 2027!" }, text_color: "#FFFFFF", type: "static_content" } },
-            //         { overlay_id: "caption:new_years_day_2027_alternate", source: "remote", caption: { background: { colors: ["#FF0062", "#FF783F"] }, max_lines: 1, text: "2027", text_color: "#FFFFFF", type: "static_content" } }
-            //     ]
-            // },
+            {
+                section: "🎨 General",
+                items: [
+                    { overlay_id: "caption:standard", source: "local", caption: { type: "standard" } },
+                    { overlay_id: "caption:review", source: "local", caption: { type: "review" } },
+                    { overlay_id: "caption:music", source: "local", caption: { type: "music" } },
+                    { overlay_id: "caption:location", source: "local", caption: { type: "location" } },
+                    { overlay_id: "caption:weather", source: "local", caption: { type: "weather" } },
+                    { overlay_id: "caption:time", source: "local", caption: { type: "time" } },
+                    { overlay_id: "caption:streak", source: "local", caption: { type: "streak" } },
+                    { overlay_id: "caption:star_sign", source: "local", caption: { type: "star_sign" } },
+                    { overlay_id: "caption:poll", source: "local", caption: { type: "poll" } },
+                    { overlay_id: "caption:color_palette", source: "local", caption: { type: "color_palette" } },
+                    { overlay_id: "caption:locket_count", source: "local", caption: { type: "locket_count" } }
+                ]
+            },
+            {
+                section: "🎨 Holiday Caption",
+                items: [
+                    { overlay_id: "caption:halloween_2026", source: "remote", caption: { background: { colors: ["#150804", "#C8540D"] }, icon: { data: "🎃", type: "emoji" }, max_lines: 1, text: "Halloween", localized_text: { en: "Halloween", vn: "Halloween" }, text_color: "#FFB182", type: "static_content" } },
+                    { overlay_id: "caption:autumn_2026", source: "remote", caption: { background: { colors: ["#FFE0A0", "#F6A53A"] }, icon: { data: "🍂", type: "emoji" }, max_lines: 1, text: "Xin chào Nguyễn Lợiiii", localized_text: { en: "Xin chào Nguyễn Lợiiii", vn: "Xin chào Nguyễn Lợiiii" }, text_color: "#FFFFFF", type: "static_content" } },
+                    { overlay_id: "caption:christmas_eve_2026", source: "remote", caption: { background: { colors: ["#2FA85F", "#176B3A"] }, icon: { data: "🕯️", type: "emoji" }, max_lines: 1, text: "Giáng sinh an lành", localized_text: { en: "Giáng sinh an lành", vn: "Giáng sinh an lành" }, text_color: "#FFFFFF", type: "static_content" } },
+                    { overlay_id: "caption:christmas_day_2026", source: "remote", caption: { background: { colors: ["#E53935", "#A81818"] }, icon: { data: "🎄", type: "emoji" }, max_lines: 1, text: "Giáng sinh an lành", localized_text: { en: "Giáng sinh an lành", vn: "Giáng sinh an lành" }, text_color: "#FFFFFF", type: "static_content" } },
+                    { overlay_id: "caption:new_years_eve_2026", source: "remote", caption: { background: { colors: ["#FFC64B", "#FFEDBF"] }, icon: { data: "🥂", type: "emoji" }, max_lines: 1, text: "Xin chào 2027!", localized_text: { en: "Xin chào 2027!", vn: "Xin chào 2027!" }, text_color: "#643F00", type: "static_content" } },
+                    { overlay_id: "caption:new_years_day_2027", source: "remote", caption: { background: { colors: ["#3B00EC", "#823FFF"] }, icon: { data: "💫", type: "emoji" }, max_lines: 1, text: "Xin chào 2027!", localized_text: { en: "Xin chào 2027!", vn: "Xin chào 2027!" }, text_color: "#FFFFFF", type: "static_content" } },
+                    { overlay_id: "caption:new_years_day_2027_alternate", source: "remote", caption: { background: { colors: ["#FF0062", "#FF783F"] }, max_lines: 1, text: "2027", text_color: "#FFFFFF", type: "static_content" } }
+                ]
+            }
             // {
             //     section: "🎨 Decorative by Duy Vinh",
             //     items: [
