@@ -203,26 +203,26 @@ if (ua.includes("Locket")) {
                 { threshold: 10000, emoji: "✨⚡️😱⚡✨" }
             ]
         }),
-        friend_locket_count_config: JSON.stringify({
-            items: [
-                { threshold: 0, icon_name: "heart" },
-                { threshold: 1, icon_name: "heart.fill" },
-                { threshold: 10, emoji: "🤍" },
-                { threshold: 100, emoji: "💛" },
-                { threshold: 500, emoji: "❤️‍🔥" },
-                { threshold: 1000, emoji: "✨💗✨" },
-                { threshold: 2000, emoji: "✨️⭐️✨" },
-                { threshold: 5000, emoji: "✨💎✨" },
-                { threshold: 10000, emoji: "✨🔐💛✨" }
-            ]
-        }),
+        // friend_locket_count_config: JSON.stringify({
+        //     items: [
+        //         { threshold: 0, icon_name: "heart" },
+        //         { threshold: 1, icon_name: "heart.fill" },
+        //         { threshold: 10, emoji: "🤍" },
+        //         { threshold: 100, emoji: "💛" },
+        //         { threshold: 500, emoji: "❤️‍🔥" },
+        //         { threshold: 1000, emoji: "✨💗✨" },
+        //         { threshold: 2000, emoji: "✨️⭐️✨" },
+        //         { threshold: 5000, emoji: "✨💎✨" },
+        //         { threshold: 10000, emoji: "✨🔐💛✨" }
+        //     ]
+        // }),
         new_friends_monitoring_enabled: "true",
         improved_friend_suggestions: "true",
         show_friend_suggestions_by_default: "true",
         emoji_friend_suggestions: "true",
         prompt_contact_permissions_on_search: "true",
         populate_phone_numbers_from_suggest_friends: "true",
-        hide_friends_enabled: "true",
+        hide_friends_enabled: "false",
         hide_invite_links: "false",
         hide_skip_contacts: "true",
         show_all_contacts: "true",
@@ -419,8 +419,8 @@ if (ua.includes("Locket")) {
                 items: [
                     { overlay_id: "caption:toi_nho_em", source: "remote", caption: { background: { colors: ["#FFFFFF", "#6D9EEB"] }, max_lines: 1, text: "보고 싶어 🥺", text_color: "#000000E6", type: "static_content" } },
                     { overlay_id: "caption:miss_you", source: "remote", caption: { background: { colors: ["#EC0C00", "#FF493F"] }, icon: { data: "🥰", type: "emoji" }, max_lines: 1, text: "Miss you", text_color: "#FFFFFFDB", type: "static_content" } },
-                    { overlay_id: "caption:em_nho_anhh", source: "remote", caption: { background: { colors: ["#F2B8CF", "#E8C8EE", "#D7C9F5"] }, icon: { data: "🥺", type: "emoji" }, max_lines: 1, text: "em nhớ anhh", text_color: "#69465F", type: "static_content" } },
-                    { overlay_id: "caption:nho_anh_phien", source: "remote", caption: { background: { colors: ["#F0B5CB", "#F6D0DF", "#DCCAF0"] }, icon: { data: "🥺", type: "emoji" }, max_lines: 1, text: "nhớ anh tới mức hơi phiền", text_color: "#70445A", type: "static_content" } },
+                    { overlay_id: "caption:em_nho_anhh", source: "remote", caption: { background: { colors: ["#F2B8CF", "#E8C8EE", "#D7C9F5"] }, icon: { data: "🥺", type: "emoji" }, max_lines: 1, text: "loivippro", text_color: "#69465F", type: "static_content" } },
+                    { overlay_id: "caption:nho_anh_phien", source: "remote", caption: { background: { colors: ["#F0B5CB", "#F6D0DF", "#DCCAF0"] }, icon: { data: "🥺", type: "emoji" }, max_lines: 1, text: "loivipprooo", text_color: "#70445A", type: "static_content" } },
                     { overlay_id: "caption:i_love_you", source: "remote", caption: { background: { colors: ["#F4BFD3", "#F9D9CF", "#DCCDF5"] }, icon: { data: "💗", type: "emoji" }, max_lines: 1, text: "i love you", text_color: "#70465F", type: "static_content" } },
                     { overlay_id: "caption:yeu_cuc_dang", source: "remote", caption: { background: { colors: ["#F2B5C8", "#F8D5D9", "#F6E5D2"] }, icon: { data: "🎀", type: "emoji" }, max_lines: 1, text: "yêu cục dàng", text_color: "#754454", type: "static_content" } },
                     { overlay_id: "caption:yeu_emmm", source: "remote", caption: { background: { colors: ["#F2AFC6", "#F7C9D9", "#E5CFF4"] }, icon: { data: "💗", type: "emoji" }, max_lines: 1, text: "Yeu Emmm", text_color: "#70445C", type: "static_content" } },
