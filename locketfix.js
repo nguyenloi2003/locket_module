@@ -3,8 +3,8 @@ const mapping = {
     'Locket': ['Gold']
 };
 // =========   Phần cố định  ========= // 
-// var ua = $request.headers["User-Agent"] || $request.headers["user-agent"],
-//     obj = JSON.parse($response.body);
+var ua = $request.headers["User-Agent"] || $request.headers["user-agent"],
+    obj = JSON.parse($response.body);
 // obj.Attention = "Chúc mừng bạn! Vui lòng không bán hoặc chia sẻ cho người khác!";
 var NMS = {
     auto_resume_date: null,
@@ -23,7 +23,7 @@ var NMS = {
     refunded_at: null,
     unsubscribe_detected_at: null,
     original_purchase_date: "2026-10-31T10:10:15Z",
-    purchase_date: "2026-1-31T10:10:14Z",
+    purchase_date: "2026-10-31T10:10:14Z",
     store: "app_store",
     store_transaction_id: "2000001108724193",
 },
