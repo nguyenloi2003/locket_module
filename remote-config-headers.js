@@ -1,4 +1,4 @@
-// Remove conditional validators when Locket requests fresh Remote Config.
+/* Temporarily disabled while checking whether this request rule affects config persistence.
 (function () {
     if (typeof $request === "undefined" || !$request ||
         !/^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\//.test($request.url || "")) {
@@ -15,3 +15,7 @@
     });
     $done({ headers: headers });
 })();
+*/
+
+// Pass requests through unchanged if this script is accidentally invoked.
+$done({});

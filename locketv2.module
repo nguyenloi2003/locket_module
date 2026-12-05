@@ -16,7 +16,8 @@ revenuecat = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(r
 deleteHeader = type=http-request, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/main/header.js, timeout=60
 
 # Locket Firebase Remote Config
-locket_rc_headers = type=http-request, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/main/remote-config-headers.js, timeout=60
+# Temporarily disabled: test Remote Config without removing request validators
+# locket_rc_headers = type=http-request, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/main/remote-config-headers.js, timeout=60
 locket_rc = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/main/force.js?v=a9353d2, requires-body=true, max-size=-1, timeout=60
 
 [MITM]
