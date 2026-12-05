@@ -573,7 +573,8 @@ if (ua.includes("Locket")) {
         timestamp_based_history_fetches: "true",
         get_latest_moment_v2: "true",
         fetch_users_from_cloud_function: "true",
-        refresh_interval: "60",
+        // Temporarily disabled for the persistence check; this is not a Firebase SDK setting.
+        // refresh_interval: "60",
         firestore_refresh_v2: "true",
         firestore_refresh_v3: "true",
         keychain_access_retries: "true",
