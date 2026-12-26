@@ -7,6 +7,7 @@ Giữ chụp bằng app Locket và dùng Shadowrocket làm cầu nối. Không c
 Nhánh thử riêng: `codex/photobooth-repair`. Không tự áp dụng lên `main`.
 
 - [Module thử Canvas/local PNG, không server](https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/Photobooth-Local-Probe.module)
+- Nếu tải raw GitHub bị timeout: dùng file `Photobooth-Local-Probe-CDN.module`; cả hai `script-path` trong đó tải từ jsDelivr và ghim commit. Chỉ bật một trong hai module probe vì chúng dùng cùng URL kiểm tra.
 - [Module đầy đủ đã sửa asset và thêm chẩn đoán](https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/locketv3.module)
 
 Nếu mục tiêu là bỏ server, thử module Canvas/local PNG trước. Module này không thay catalog/filter; nó chỉ phục vụ phép thử khi mở đúng URL trong Safari. Có thể dùng cùng module Locket hiện có nếu không có rule khác trùng hai URL probe.
