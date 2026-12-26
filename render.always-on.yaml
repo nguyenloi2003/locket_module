@@ -1,0 +1,22 @@
+# Optional paid profile. Not automatically deployed and not a billing approval.
+# Keep the default render.yaml Free service for development only.
+services:
+  - type: web
+    name: locket-photobooth-always-on
+    runtime: docker
+    plan: starter
+    region: singapore
+    branch: codex/photobooth-repair
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    disk:
+      name: photobooth-state
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PHOTOBOOTH_DATA_DIR
+        value: /data
+      - key: PHOTOBOOTH_TOKEN
+        generateValue: true

@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import sys
+import tempfile
 import threading
 import unittest
 from unittest.mock import patch
@@ -21,13 +22,14 @@ class HostingTests(unittest.TestCase):
     def setUp(self):
         self.saved_token,self.saved_origin=server.TOKEN,server.PUBLIC_URL
         server.TOKEN,server.PUBLIC_URL=TOKEN,ORIGIN
-        server.SESSIONS.clear();server.RESULTS.clear()
+        self.previous_store=server.STORE;self.storage_dir=tempfile.TemporaryDirectory();server.STORE=server.PhotoStore(Path(self.storage_dir.name)/'test.sqlite3')
         self.http=server.ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
         self.thread=threading.Thread(target=self.http.serve_forever,daemon=True)
         self.thread.start()
 
     def tearDown(self):
         self.http.shutdown();self.http.server_close();self.thread.join()
+        server.STORE=self.previous_store;self.storage_dir.cleanup()
         server.TOKEN,server.PUBLIC_URL=self.saved_token,self.saved_origin
 
     def request(self,method,path,payload=None,authorized=False):
@@ -106,5 +108,11 @@ class HostingTests(unittest.TestCase):
             actual=photo.getpixel((round((x+w/2)*photo.width),round((y+h/2)*photo.height)))
             expected=Image.new('RGB',(1,1),color).getpixel((0,0))
             self.assertLess(max(abs(a-b) for a,b in zip(actual,expected)),12)
+
+    def test_health_does_not_wait_for_photo_processing_lock(self):
+        with server.get_store().lock:
+            status,_,body=self.request('GET','/health')
+        self.assertEqual(status,200)
+        self.assertEqual(json.loads(body)['service'],'locket-photobooth')
 
 if __name__=='__main__':unittest.main()

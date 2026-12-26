@@ -74,6 +74,18 @@ var PB_BACKEND_TOKEN = "";
     function newId() {
         return "pb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 14);
     }
+    function shotId(sessionId, shot) {
+        // A deterministic identifier, not an authentication credential. Do not
+        // persist the signed photo URL. Identical deliveries get the same ID.
+        var input = sessionId + "\n" + shot.frameId + "\n" + shot.imageUrl;
+        var hashes = [2166136261, 2246822519, 3266489917, 668265263];
+        for (var i = 0; i < input.length; i++) {
+            for (var j = 0; j < hashes.length; j++) {
+                hashes[j] = Math.imul(hashes[j] ^ input.charCodeAt(i), 16777619) >>> 0;
+            }
+        }
+        return "shot_" + hashes.map(function (n) { return ("00000000" + n.toString(16)).slice(-8); }).join("");
+    }
     function passRequest(request) {
         var out = { url: request.url, method: request.method, headers: request.headers };
         if (request.bodyBytes !== undefined) out.bodyBytes = request.bodyBytes;
@@ -150,9 +162,21 @@ var PB_BACKEND_TOKEN = "";
         var sessionId = read(SESSION_STORE);
         if (!sessionId || !/^[A-Za-z0-9_-]{8,100}$/.test(sessionId)) { sessionId = newId(); write(SESSION_STORE, sessionId); }
         var finished = false;
-        function finish(result) { if (!finished) { finished = true; $done(result); } }
+        var deadline = null;
+        function finish(result) {
+            if (!finished) {
+                finished = true;
+                if (deadline !== null && typeof clearTimeout === "function") clearTimeout(deadline);
+                $done(result);
+            }
+        }
+        if (typeof setTimeout === "function") deadline = setTimeout(function () {
+            diagnostic("backend_deadline_exceeded");
+            finish(passRequest(request));
+        }, 28000);
         try {
-            $httpClient.post({ url: PB_BACKEND_URL + "/v1/shot", headers: { "Content-Type": "application/json", Authorization: "Bearer " + PB_BACKEND_TOKEN }, body: JSON.stringify({ frameId: shot.frameId, imageUrl: shot.imageUrl, sessionId: sessionId, requestId: newId() }), timeout: 25 }, function (error, response, body) {
+            $httpClient.post({ url: PB_BACKEND_URL + "/v1/shot", headers: { "Content-Type": "application/json", Authorization: "Bearer " + PB_BACKEND_TOKEN }, body: JSON.stringify({ frameId: shot.frameId, imageUrl: shot.imageUrl, sessionId: sessionId, requestId: shotId(sessionId, shot) }), timeout: 25 }, function (error, response, body) {
+                if (finished) return;
                 var output = parseJson(body);
                 var code = response && Number(response.status || response.statusCode);
                 if (error || code !== 200 || !validResult(output, PB_BACKEND_URL)) {

@@ -105,6 +105,23 @@ test("configured request sends only own-backend authentication and completes wit
     assert.ok(!JSON.stringify(sent).includes("LOCKET_SECRET"));
     assert.equal(JSON.parse(result.calls[0].response.body).result.photobooth.complete, false);
 });
+test("duplicate deliveries reuse a request ID without storing the photo URL", () => {
+    const memory = {}; const sent = [];
+    const extra = { $request: request, $persistentStore: { read: k => memory[k], write: (v,k) => { memory[k]=v; } }, $httpClient: { post: req => sent.push(JSON.parse(req.body)) } };
+    run(extra, true); run(extra, true);
+    assert.equal(sent[0].requestId, sent[1].requestId);
+    assert.equal(sent[0].sessionId, sent[1].sessionId);
+    assert.ok(!JSON.stringify(memory).includes('PHOTO_SECRET'));
+});
+test("independent deadline finishes once and ignores a late backend callback", () => {
+    let fireDeadline, reply;
+    const result = run({ $request: request, setTimeout: fn => { fireDeadline=fn;return 1; }, clearTimeout: () => {}, $httpClient: { post: (_,cb) => { reply=cb; } } }, true);
+    assert.equal(result.calls.length, 0);
+    fireDeadline();
+    assert.equal(result.calls.length, 1);
+    reply(null,{status:200},JSON.stringify({version:1,received:1,required:4,complete:false,outputUrl:'https://photos.example.com/results/'+'a'.repeat(32)+'.jpg'}));
+    assert.equal(result.calls.length, 1);
+});
 test("backend errors preserve original request and never fake a successful image", () => {
     const result = run({ $request: request, $httpClient: { post: (_, callback) => callback(null, { status: 502 }, '{"error":"failed"}') } }, true);
     assert.equal(result.calls.length, 1);

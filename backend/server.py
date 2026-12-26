@@ -1,7 +1,7 @@
 """Small private Photobooth service; deploy behind an HTTPS reverse proxy.
 
 Set PHOTOBOOTH_TOKEN and PHOTOBOOTH_PUBLIC_URL before starting. Locket account
-headers are never needed. Results expire; uploaded source images stay in RAM.
+headers are never needed. Results and shots expire in a local SQLite database.
 """
 import hmac
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -18,15 +18,19 @@ import uuid
 
 from compositor import CompositionError,compose,decode_photo,read_frames
 from installer import install_key,install_resource,setup_page
+from storage import PhotoStore
 
 MAX_BYTES=12*1024*1024
-MAX_SESSIONS=8
-MAX_RESULTS=64
-SESSION_TTL=600
-RESULT_TTL=3600
 LOCK=threading.RLock()
-SESSIONS={}
-RESULTS={}
+STORE=None
+
+def get_store():
+    global STORE
+    with LOCK:
+        if STORE is None:
+            STORE=PhotoStore(Path(os.environ.get('PHOTOBOOTH_DATA_DIR','runtime-data'))/'photobooth.sqlite3')
+        return STORE
+
 FRAMES=read_frames()
 TOKEN=os.environ.get('PHOTOBOOTH_TOKEN','')
 PUBLIC_URL=os.environ.get('PHOTOBOOTH_PUBLIC_URL',os.environ.get('RENDER_EXTERNAL_URL','')).rstrip('/')
@@ -62,57 +66,23 @@ def download_photo(url):
     return decode_photo(raw)
 
 def cleanup():
-    now=time.time()
-    with LOCK:
-        for key in list(SESSIONS):
-            if now-SESSIONS[key]['updated']>SESSION_TTL:
-                del SESSIONS[key]
-        for key in list(RESULTS):
-            if now-RESULTS[key]['created']>RESULT_TTL:
-                del RESULTS[key]
+    get_store().cleanup()
 
-def accept_shot(payload,downloader=download_photo):
+def accept_shot(payload,downloader=None):
     frame_id=payload.get('frameId')
-    session_id=payload.get('sessionId')
-    request_id=payload.get('requestId')
     if frame_id not in FRAMES:
         raise CompositionError('unknown_frame')
-    if not isinstance(session_id,str) or not SAFE_KEY.fullmatch(session_id):
-        raise CompositionError('invalid_session_id')
-    if not isinstance(request_id,str) or not SAFE_KEY.fullmatch(request_id):
-        raise CompositionError('invalid_request_id')
-    key=(session_id,frame_id)
-    cleanup()
-    with LOCK:
-        current=SESSIONS.get(key)
-        if current and current['lastRequestId']==request_id:
-            return current['lastResponse']
-    photo=downloader(payload.get('imageUrl'))
-    with LOCK:
-        current=SESSIONS.get(key)
-        if current and current['lastRequestId']==request_id:
-            return current['lastResponse']
-        if current and current['complete']:
-            current=None
-        if current is None:
-            if key not in SESSIONS and len(SESSIONS)>=MAX_SESSIONS:
-                raise CompositionError('too_many_sessions')
-            current={'shots':[],'updated':time.time(),'complete':False,'lastRequestId':None}
-        shots=current['shots']+[photo]
-        complete=len(shots)==len(FRAMES[frame_id]['cells'])
-        encoded=compose(FRAMES[frame_id],shots,progress=not complete)
-        if len(RESULTS)>=MAX_RESULTS:
-            oldest=min(RESULTS,key=lambda k:RESULTS[k]['created'])
-            del RESULTS[oldest]
-        image_id=uuid.uuid4().hex
-        RESULTS[image_id]={'body':encoded,'created':time.time()}
-        result={'version':1,'frameId':frame_id,'received':len(shots),'required':4,'complete':complete,'outputUrl':PUBLIC_URL+'/results/'+image_id+'.jpg'}
-        current.update({'shots':[] if complete else shots,'updated':time.time(),'complete':complete,'lastRequestId':request_id,'lastResponse':result})
-        SESSIONS[key]=current
-        return result
+    for field in ('sessionId','requestId'):
+        if not isinstance(payload.get(field),str) or not SAFE_KEY.fullmatch(payload[field]):
+            raise CompositionError('invalid_'+('session_id' if field=='sessionId' else 'request_id'))
+    return get_store().accept(payload,FRAMES[frame_id],downloader or download_photo,PUBLIC_URL)
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(20)
 
     def log_message(self,*args):
         # Do not log signed input URLs, request bodies, or output URLs.
@@ -144,10 +114,10 @@ class Handler(BaseHTTPRequestHandler):
         return hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+TOKEN)
 
     def do_GET(self):
-        cleanup()
         path=urllib.parse.urlsplit(self.path).path
         if path=='/health':
             return self.send_json(200,{'service':'locket-photobooth','frames':len(FRAMES),'version':1})
+        cleanup()
         if path=='/':
             return self.send_resource(setup_page(),'text/html; charset=utf-8')
         if path.startswith('/locket-photobooth-status'):
@@ -158,9 +128,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_resource(body,kind)
         match=re.fullmatch(r'/results/([0-9a-f]{32})\.jpg',path)
         if match:
-            with LOCK:
-                result=RESULTS.get(match[1])
-                body=result['body'] if result else None
+            body=get_store().result(match[1])
             if body is not None:
                 self.send_response(200)
                 self.send_header('Content-Type','image/jpeg')
@@ -191,11 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload,dict):
                 raise CompositionError('invalid_body')
             if payload.get('reset') is True:
-                session=payload.get('sessionId')
-                with LOCK:
-                    for key in list(SESSIONS):
-                        if key[0]==session:
-                            del SESSIONS[key]
+                get_store().reset(payload.get('sessionId'))
                 return self.send_json(200,{'reset':True})
             self.send_json(200,accept_shot(payload))
         except (CompositionError,DownloadError) as exc:

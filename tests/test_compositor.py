@@ -15,10 +15,13 @@ COLORS=['#EF4444','#22C55E','#3B82F6','#EAB308']
 
 class CompositionTests(unittest.TestCase):
     def setUp(self):
-        server.SESSIONS.clear();server.RESULTS.clear()
+        self.previous_store=server.STORE;self.storage_dir=tempfile.TemporaryDirectory();server.STORE=server.PhotoStore(Path(self.storage_dir.name)/'test.sqlite3')
         server.PUBLIC_URL='https://photos.example.com'
         self.frames=compositor.read_frames()
         self.photos=[Image.new('RGB',(400,600),c) for c in COLORS]
+
+    def tearDown(self):
+        server.STORE=self.previous_store;self.storage_dir.cleanup()
 
     def test_all_assets_decode_and_have_four_cells(self):
         self.assertEqual(len(self.frames),10)

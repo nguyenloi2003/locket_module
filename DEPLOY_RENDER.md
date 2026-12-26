@@ -1,5 +1,7 @@
 # Triển khai Photobooth trên Render Free
 
+> Tài liệu của prototype Free. Không đáp ứng yêu cầu dùng hàng ngày không phải đánh thức server. Code mới dùng SQLite; chỉ giữ dữ liệu qua restart nếu hosting có ổ đĩa bền vững. Xem README và `render.always-on.yaml` cho cấu hình triển khai cần xem xét trước khi phát hành.
+
 [Mở cấu hình triển khai đã chuẩn bị](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fnguyenloi2003%2Flocket_module%2Ftree%2Fcodex%2Fphotobooth-repair)
 
 Đây là backend ghép ảnh, không phải app chụp ảnh web. Bạn vẫn chụp trong Locket. Luồng Locket/Shadowrocket cần kiểm chứng trên thiết bị; triển khai backend thành công không tự chứng minh app sẽ nhận được kết quả.
