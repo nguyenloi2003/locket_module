@@ -122,7 +122,7 @@ var PB_BACKEND_TOKEN = "";
     }
     function main() {
         var request = $request;
-        if (/^https?:\/\/firebaseremoteconfig\.googleapis\.com\/locket-photobooth-status(?:\/reset)?(?:\?json(?:=1)?)?$/.test(request.url)) return $done(handleStatus(request));
+        if (/^https?:\/\/(?:cdn\.jsdelivr\.net|firebaseremoteconfig\.googleapis\.com)\/locket-photobooth-status(?:\/reset)?(?:\?json(?:=1)?)?$/.test(request.url)) return $done(handleStatus(request));
         var parsed = parseJson(request.body);
         if (typeof $response !== "undefined") {
             var responseBody = parseJson($response.body);

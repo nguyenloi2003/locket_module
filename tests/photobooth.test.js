@@ -86,14 +86,14 @@ test("response diagnostic passes original body or bytes unchanged", () => {
     assert.deepEqual(binary.calls[0].bodyBytes, bytes);
 });
 test("status page and reset remain local synthetic responses", () => {
-    const result = run({ $request: { url: "https://firebaseremoteconfig.googleapis.com/locket-photobooth-status?json=1" } });
+    const result = run({ $request: { url: "https://cdn.jsdelivr.net/locket-photobooth-status?json=1" } });
     assert.equal(JSON.parse(result.calls[0].response.body).reason, "no_photobooth_request_seen");
 });
 
 test("local probe returns a valid embedded PNG even without DOM", () => {
     const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
     let result, report;
-    vm.runInNewContext(probe, { $request: { url: "https://firebaseremoteconfig.googleapis.com/locket-photobooth-probe.png" }, $response: { status: 404, body: "not found" }, $persistentStore: { write: value => { report = JSON.parse(value); } }, $done: value => { result = value; } }, { timeout: 1000 });
+    vm.runInNewContext(probe, { $request: { url: "https://cdn.jsdelivr.net/locket-photobooth-probe.png" }, $response: { status: 404, body: "not found" }, $persistentStore: { write: value => { report = JSON.parse(value); } }, $done: value => { result = value; } }, { timeout: 1000 });
     const bytes = Buffer.from(result.bodyBytes);
     assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
     assert.equal(bytes.readUInt32BE(16), 2);
@@ -106,8 +106,18 @@ test("local probe returns a valid embedded PNG even without DOM", () => {
 test("probe distinguishes script Canvas encoding from browser Canvas", () => {
     const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
     let report, rectangles = 0;
-    vm.runInNewContext(probe, { document: { createElement: () => ({ getContext: () => ({ fillRect: () => { rectangles++; } }), toDataURL: () => "data:image/png;base64,iVBORw0KGgo=" }) }, $request: { url: "https://firebaseremoteconfig.googleapis.com/locket-photobooth-probe.png" }, $response: {}, $persistentStore: { write: value => { report = JSON.parse(value); } }, $done: () => {} }, { timeout: 1000 });
+    vm.runInNewContext(probe, { document: { createElement: () => ({ getContext: () => ({ fillRect: () => { rectangles++; } }), toDataURL: () => "data:image/png;base64,iVBORw0KGgo=" }) }, $request: { url: "https://cdn.jsdelivr.net/locket-photobooth-probe.png" }, $response: {}, $persistentStore: { write: value => { report = JSON.parse(value); } }, $done: () => {} }, { timeout: 1000 });
     assert.equal(rectangles, 4);
     assert.equal(report.imageSource, "script_canvas");
     assert.equal(report.pngEncode, true);
+});
+
+test("the legacy probe host remains supported and unrelated CDN responses are unchanged", () => {
+    const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
+    let legacy, unrelated;
+    vm.runInNewContext(probe, { $request: { url: "https://firebaseremoteconfig.googleapis.com/locket-photobooth-probe.png" }, $response: { body: "old" }, $done: value => { legacy = value; } }, { timeout: 1000 });
+    assert.equal(legacy.status, 200);
+    vm.runInNewContext(probe, { $request: { url: "https://cdn.jsdelivr.net/gh/user/repo/file.js" }, $response: { body: "unrelated source" }, $done: value => { unrelated = value; } }, { timeout: 1000 });
+    assert.equal(unrelated.body, "unrelated source");
+    assert.equal(unrelated.bodyBytes, undefined);
 });

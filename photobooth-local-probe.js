@@ -47,7 +47,7 @@
     var request = typeof $request !== "undefined" ? $request : { url: "" };
     var url = request.url || "";
     if (typeof $response !== "undefined") {
-        if (!/^https?:\/\/firebaseremoteconfig\.googleapis\.com\/locket-photobooth-probe\.png(?:\?.*)?$/.test(url)) return $done({ body: $response.body });
+        if (!/^https?:\/\/(?:cdn\.jsdelivr\.net|firebaseremoteconfig\.googleapis\.com)\/locket-photobooth-probe\.png(?:\?.*)?$/.test(url)) return $done({ body: $response.body });
         var bytes = decodeBase64(probe.base64);
         probe.info.phase = "image_response";
         probe.info.bytes = bytes.length;
