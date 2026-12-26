@@ -7,7 +7,7 @@ import re
 
 ROOT=Path(__file__).resolve().parents[1]
 # Public assets are pinned independently of the private service configuration.
-ASSET_COMMIT='a8748df550a3490d0cd90cca24d13421ecf719e9'
+ASSET_COMMIT='c9cc607b7a971a2a59c7896bd2c4d89b5a8c3468'
 CDN='https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@'+ASSET_COMMIT+'/'
 
 def install_key(token):
