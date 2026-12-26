@@ -6,6 +6,8 @@ Mục tiêu: cài một module, sau đó chụp trong Locket trên iPhone, khôn
 
 **Đích triển khai hiện tại: Netlify Functions + Blobs**, xem [DEPLOY_NETLIFY.md](DEPLOY_NETLIFY.md). Không cần mở web đánh thức; có thể có độ trễ khởi tạo hàm và giới hạn gói miễn phí. Backend Python bên dưới được giữ làm bản tham chiếu/tương thích Render.
 
+Kiểm chứng phần iPhone: [IOS_VERIFICATION.md](IOS_VERIFICATION.md). Đã thử rule/config/20 ảnh từ deployment thật; chưa có thiết bị iOS để xác nhận nút và camera bốn lượt. Backend hiện gom bốn request riêng, chưa tự điều khiển camera chụp tiếp.
+
 ## Cấu trúc chính
 
 - `force.js`: cấu hình giao diện/filter. Bản ZIP cũ đã bật các cờ hiện nút; report hook không chứng minh app đã activate giá trị.
