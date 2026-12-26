@@ -42,10 +42,10 @@ assert.equal(metadata.format, 'jpeg'); assert.equal(metadata.width, 1080);
 // Execute the actual hosted Shadowrocket script, with a real HTTPS backend
 // request. This validates bridge wiring, not the proprietary iOS runtime/UI.
 const persistent = new Map();
-const bridged = await new Promise((resolve, reject) => {
+async function runHostedBridge(accept) { return new Promise((resolve, reject) => {
   const deadline = setTimeout(() => reject(Error('bridge_timeout')), 30_000);
   const context = {
-    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', method: 'POST', headers: { Authorization: 'Bearer ACCOUNT_MUST_NOT_LEAK' }, body: JSON.stringify({ data: { filterId: 'frame_happy_snap', imageUrl: sources[0] } }) },
+    $request: { url: 'https://api.locketcamera.com/generateFilteredImage', method: 'POST', headers: { Authorization: 'Bearer ACCOUNT_MUST_NOT_LEAK', Accept: accept }, body: JSON.stringify({ data: { filterId: 'frame_happy_snap', imageUrl: sources[0] } }) },
     $persistentStore: { read: key => persistent.get(key) || null, write: (value, key) => { persistent.set(key, value); return true; } },
     $httpClient: { post: (options, callback) => {
       assert.equal(options.url, origin + '/v1/shot');
@@ -57,12 +57,18 @@ const bridged = await new Promise((resolve, reject) => {
     setTimeout, clearTimeout, console: { log() {} }
   };
   vm.runInNewContext(bridge, context, { timeout: 1000 });
-});
+}); }
+const bridged = await runHostedBridge('application/json');
 assert.equal(bridged.response.status, 200);
 const bridgedBody = JSON.parse(bridged.response.body);
 assert.ok(bridgedBody.result.outputUrl.startsWith(origin + '/results/'));
+const streamed = await runHostedBridge('text/event-stream');
+assert.match(streamed.response.headers['Content-Type'], /^text\/event-stream/);
+assert.ok(streamed.response.body.endsWith('\n\n'));
+const streamBody = JSON.parse(streamed.response.body.slice(6).trim());
+assert.ok(streamBody.result.outputUrl.startsWith(origin + '/results/'));
 await mkdir('test-output/netlify-live', { recursive: true });
 await writeFile('test-output/netlify-live/final.jpg', final);
-const report = { backend: origin, passed: true, distinctSourceURLs: 4, duplicateRetries: 4, hostedBridgeNodeVM: true, received: responses.map(r => r.received), milliseconds: timings, jpeg: { width: metadata.width, height: metadata.height, bytes: final.length }, nativeLocketVerified: false };
+const report = { backend: origin, passed: true, distinctSourceURLs: 4, duplicateRetries: 4, hostedBridgeNodeVM: true, hostedBridgeJSONAndSSE: true, received: responses.map(r => r.received), milliseconds: timings, jpeg: { width: metadata.width, height: metadata.height, bytes: final.length }, nativeLocketVerified: false };
 await writeFile('test-output/netlify-live/report.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report));

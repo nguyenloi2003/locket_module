@@ -105,7 +105,7 @@ test('installer uses deployed force and bridge; auth, forged origins and large b
   assert.ok(install.moduleUrl.startsWith(origin));
   const module = await (await handler(new Request(install.moduleUrl))).text();
   assert.ok(module.includes('/force.js?v=netlify-v1'));
-  assert.ok(module.includes('/photobooth.js?v=netlify-v1'));
+  assert.ok(module.includes('/photobooth.js?v=pb-stream-v4'));
   assert.ok(!module.includes('/main/force.js'));
   const script = await (await handler(new Request(install.moduleUrl.replace('Locket-Photobooth.module', 'photobooth.js')))).text();
   assert.ok(script.includes(JSON.stringify(origin)));

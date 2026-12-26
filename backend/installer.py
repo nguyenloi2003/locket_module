@@ -14,7 +14,7 @@ def install_key(token):
     return hmac.new(token.encode(),b'locket-photobooth-private-installer-v1',hashlib.sha256).hexdigest()
 
 def install_resource(name,origin,token):
-    script_url=origin+'/install/'+install_key(token)+'/photobooth.js?v=pb-contract-v3'
+    script_url=origin+'/install/'+install_key(token)+'/photobooth.js?v=pb-stream-v4'
     if name=='force.js':
         return (ROOT/name).read_text(encoding='utf-8'),'application/javascript; charset=utf-8'
     if name=='photobooth.js':

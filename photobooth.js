@@ -102,6 +102,32 @@ var PB_BACKEND_TOKEN = "";
         var result = Object.assign({}, urls, { status: 200, data: urls, photobooth: { received: data.received, required: data.required, complete: data.complete } });
         return JSON.stringify({ result: result });
     }
+    function wantsEventStream(headers) {
+        var accept = "";
+        Object.keys(headers || {}).forEach(function (key) {
+            if (key.toLowerCase() === "accept") accept = String(headers[key]);
+        });
+        var streamQuality = 0, jsonQuality = 0;
+        accept.split(",").forEach(function (entry) {
+            var parts = entry.toLowerCase().trim().split(";");
+            var type = parts.shift().trim(), quality = 1;
+            parts.forEach(function (parameter) {
+                var match = /^\s*q\s*=\s*([0-9.]+)\s*$/.exec(parameter);
+                if (match) quality = Number(match[1]);
+            });
+            if (!(quality >= 0 && quality <= 1)) quality = 0;
+            if (type === "text/event-stream") streamQuality = Math.max(streamQuality, quality);
+            if (type === "application/json") jsonQuality = Math.max(jsonQuality, quality);
+        });
+        return streamQuality > 0 && streamQuality >= jsonQuality;
+    }
+    function resultResponse(data, headers) {
+        var payload = resultPayload(data);
+        // Firebase callable streaming uses SSE data frames. A completed image
+        // can be returned as one final frame; no fake progress or camera events.
+        if (wantsEventStream(headers)) return synthetic("data: " + payload + "\n\n", "text/event-stream; charset=utf-8");
+        return synthetic(payload);
+    }
     function validBackend(origin) {
         return typeof origin === "string" && /^https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?$/.test(origin);
     }
@@ -185,8 +211,8 @@ var PB_BACKEND_TOKEN = "";
                     diagnostic("backend_failed", undefined, { backendStatus: isFinite(code) ? code : 0 });
                     return finish(passRequest(request));
                 }
-                diagnostic("backend_result", undefined, { received: output.received, complete: output.complete });
-                finish(synthetic(resultPayload(output)));
+                diagnostic("backend_result", undefined, { received: output.received, complete: output.complete, eventStream: wantsEventStream(request.headers) });
+                finish(resultResponse(output, request.headers));
             });
         } catch (_) {
             diagnostic("backend_call_failed");
