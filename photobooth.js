@@ -116,6 +116,7 @@ var PB_BACKEND_TOKEN = "";
         var report = parseJson(read(STORE)) || { version: 1, reason: "no_photobooth_request_seen" };
         report.backendConfigured = validBackend(PB_BACKEND_URL) && PB_BACKEND_TOKEN.length >= 24;
         report.runtime = runtimeCapabilities();
+        report.remoteConfig = parseJson(read("LocketRemoteConfigDiagnosticV1")) || { reason: "no_remote_config_hook_seen" };
         if (/\?json(?:=1)?$/.test(request.url)) return synthetic(JSON.stringify(report, null, 2));
         var html = '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photobooth</title><style>body{font:16px system-ui;margin:24px;line-height:1.6;background:#f5f5f1;color:#243c32}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:white;border-radius:12px}a{color:#24643f}</style><h1>Chẩn đoán Photobooth</h1><p>Chụp thử một ảnh trong Locket rồi tải lại trang này. Báo cáo chỉ giữ tên trường/kiểu dữ liệu; không giữ ảnh, URL ảnh, token hoặc nội dung prompt.</p><pre>' + escapeHtml(JSON.stringify(report, null, 2)) + '</pre><p><a href="/locket-photobooth-status?json=1">Mở báo cáo JSON</a> · <a href="/locket-photobooth-status/reset">Bắt đầu phiên mới</a></p></html>';
         return synthetic(html, "text/html; charset=utf-8");

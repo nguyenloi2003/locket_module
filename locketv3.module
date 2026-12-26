@@ -21,4 +21,4 @@ locket_pb_response = type=http-response, pattern=^https:\/\/(api\.locketcamera\.
 locket_pb_status = type=http-request, pattern=^https:\/\/cdn\.jsdelivr\.net\/locket-photobooth-status(?:\/reset)?(?:\?json(?:=1)?)?$, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/photobooth.js?v=photobooth-20261226-2, timeout=10
 
 [MITM]
-hostname = %APPEND%, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, cdn.jsdelivr.net
+hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, cdn.jsdelivr.net

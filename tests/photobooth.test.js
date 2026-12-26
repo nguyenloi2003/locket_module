@@ -56,6 +56,26 @@ test("Locket Remote Config enables the filter button without an app-specific Use
     vm.runInNewContext(source, { $request: { url: "https://firebaseremoteconfig.googleapis.com/v1/projects/unrelated/namespaces/firebase:fetch", headers: {} }, $response: { body: '{"entries":{"keep":"unchanged"}}' }, console: { log() {} }, $done: value => { output = JSON.parse(value.body); } });
     assert.deepEqual(output.entries, { keep: "unchanged" });
 });
+test("rewritten configs use UPDATE so Firebase does not discard entries on NO_CHANGE", () => {
+    for (const state of ["NO_CHANGE", "EMPTY_CONFIG", "UPDATE"]) {
+        let output, diagnostic;
+        vm.runInNewContext(source, {
+            $request: { url: "https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch", headers: {} },
+            $response: { body: JSON.stringify({ state, entries: {} }) }, console: { log() {} },
+            $persistentStore: { write: (value, key) => { assert.equal(key, "LocketRemoteConfigDiagnosticV1"); diagnostic = JSON.parse(value); } },
+            $done: value => { output = JSON.parse(value.body); }
+        });
+        assert.equal(output.state, "UPDATE");
+        assert.equal(diagnostic.upstreamState, state);
+        assert.equal(diagnostic.rewriteApplied, true);
+        assert.equal(diagnostic.show_filter_button, true);
+        assert.equal(diagnostic.filterCount, 83);
+        // Mirrors the early NO_CHANGE return in Firebase's RCNConfigContent.m.
+        const sdkReadsEntries = response => response.state === "UPDATE" ? response.entries : null;
+        assert.ok(sdkReadsEntries(output).camera_filter_config);
+        assert.equal(sdkReadsEntries({ state: "NO_CHANGE", entries: output.entries }), null);
+    }
+});
 test("extract only known Photobooth IDs and explicit input image fields", () => {
     assert.equal(bridge.extractShot(JSON.parse(request.body)).frameId, "photobooth_4cut");
     assert.equal(bridge.extractShot({ filterId: "unknown_ai", imageUrl: "https://example.com/a.jpg" }), null);

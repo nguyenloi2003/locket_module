@@ -59,6 +59,12 @@ class HostingTests(unittest.TestCase):
         self.assertNotIn('cdn.jsdelivr.net\\/locket-photobooth-status',module)
         self.assertNotIn('script-path=https://raw.githubusercontent.com',module)
         self.assertEqual(headers['Referrer-Policy'],'no-referrer')
+        self.assertIn('hostname = %APPEND% api.revenuecat.com',module)
+        self.assertIn('/force.js?v=rc-smiley-v3',module)
+        force_path=path.replace('Locket-Photobooth.module','force.js')+'?v=rc-smiley-v3'
+        force_status,_,force=self.request('GET',force_path)
+        self.assertEqual(force_status,200)
+        self.assertIn(b'obj.state = "UPDATE";',force)
         status,headers,raw=self.request('GET',path.replace('Locket-Photobooth.module','photobooth.js'))
         self.assertEqual(status,200)
         self.assertIn(('var PB_BACKEND_URL = '+json.dumps(ORIGIN)).encode(),raw)

@@ -152,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_resource(setup_page(),'text/html; charset=utf-8')
         if path.startswith('/locket-photobooth-status'):
             return self.send_resource('SHADOWROCKET_HOOK_NOT_APPLIED\nServer is awake. Enable the Photobooth module and HTTPS decryption for this hostname.','text/plain; charset=utf-8')
-        private=re.fullmatch(r'/install/([0-9a-f]{64})/(Locket-Photobooth\.module|photobooth\.js)',path)
+        private=re.fullmatch(r'/install/([0-9a-f]{64})/(Locket-Photobooth\.module|photobooth\.js|force\.js)',path)
         if private and len(TOKEN)>=24 and hmac.compare_digest(private[1],install_key(TOKEN)):
             body,kind=install_resource(private[2],PUBLIC_URL,TOKEN)
             return self.send_resource(body,kind)

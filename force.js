@@ -15,11 +15,15 @@ console.log("[locket_rc] force.js started " + JSON.stringify({
     rewriteEnabled: rewriteEnabled
 }));
 var obj = JSON.parse($response.body);
+var upstreamConfigState = obj.state;
 console.log("[locket_rc] response state " + JSON.stringify({
     state: obj.state == null ? null : obj.state
 }));
 
 if (rewriteEnabled) {
+    // RCNConfigContent ignores entries for NO_CHANGE/EMPTY_CONFIG responses.
+    // Once entries are rewritten, tell the SDK there is an update to persist.
+    obj.state = "UPDATE";
     // obj.Attention = "Chúc mừng bạn! Vui lòng không bán hoặc chia sẻ cho người khác!";
     obj.entries = obj.entries || {};
 
@@ -966,4 +970,21 @@ console.log("[locket_rc] output durations (seconds) " + JSON.stringify({
     camera_roll_trim_max_duration: responseCameraRoll.trim_max_duration == null
         ? null : responseCameraRoll.trim_max_duration
 }));
+try {
+    if (typeof $persistentStore !== "undefined") {
+        var buttonConfig = JSON.parse(responseEntries.camera_filter_config || "{}");
+        $persistentStore.write(JSON.stringify({
+            version: "rc-smiley-v3",
+            updated: new Date().toISOString(),
+            rewriteApplied: rewriteEnabled,
+            matchedLocketProject: isLocketRemoteConfig,
+            upstreamState: ["UPDATE", "NO_CHANGE", "EMPTY_CONFIG", "NO_TEMPLATE"].indexOf(upstreamConfigState) >= 0 ? upstreamConfigState : "other_or_missing",
+            outputState: obj.state,
+            showFilterButton: buttonConfig.showFilterButton === true,
+            show_filter_button: buttonConfig.show_filter_button === true,
+            sheetEnabled: buttonConfig.sheetEnabled === true,
+            filterCount: Array.isArray(buttonConfig.filters) ? buttonConfig.filters.length : 0
+        }), "LocketRemoteConfigDiagnosticV1");
+    }
+} catch (_) {}
 $done({ body: JSON.stringify(obj) });

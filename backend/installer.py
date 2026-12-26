@@ -14,7 +14,9 @@ def install_key(token):
     return hmac.new(token.encode(),b'locket-photobooth-private-installer-v1',hashlib.sha256).hexdigest()
 
 def install_resource(name,origin,token):
-    script_url=origin+'/install/'+install_key(token)+'/photobooth.js'
+    script_url=origin+'/install/'+install_key(token)+'/photobooth.js?v=rc-smiley-v3'
+    if name=='force.js':
+        return (ROOT/name).read_text(encoding='utf-8'),'application/javascript; charset=utf-8'
     if name=='photobooth.js':
         source=(ROOT/name).read_text(encoding='utf-8')
         source=source.replace('var PB_BACKEND_URL = "";', 'var PB_BACKEND_URL = '+json.dumps(origin)+';',1)
@@ -23,6 +25,7 @@ def install_resource(name,origin,token):
     source=(ROOT/'locketv3.module').read_text(encoding='utf-8')
     source=re.sub(r'https://raw\.githubusercontent\.com/nguyenloi2003/locket_module/refs/heads/[^\s,]+/(force\.js|header\.js|locketfix\.js)(?:\?[^\s,]+)?',lambda m:CDN+m[1],source)
     source=re.sub(r'https://raw\.githubusercontent\.com/[^\s,]+/photobooth\.js(?:\?[^\s,]+)?',lambda _:script_url,source)
+    source=source.replace(CDN+'force.js',origin+'/install/'+install_key(token)+'/force.js?v=rc-smiley-v3')
     # Status is a real upstream HTTP 200 and a response hook, not a fake CDN URL.
     status_pattern='^'+re.escape(origin).replace('/',r'\/')+r'\/locket-photobooth-status(?:\/reset)?(?:\?json(?:=1)?)?$'
     lines=[]
