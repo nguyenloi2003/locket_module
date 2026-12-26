@@ -12,8 +12,13 @@ revenuecat = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(r
 deleteHeader = type=http-request, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/main/header.js, timeout=60
 
 # Locket Firebase Remote Config
-locket_rc = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/main/force.js?v=diag-refresh-off-1, requires-body=true, max-size=-1, timeout=60
+locket_rc = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/force.js?v=photobooth-assets-20261226-1, requires-body=true, max-size=-1, timeout=60
 # locket_rc = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/main/force1.js?v=community-config-test-1, requires-body=true, max-size=-1, timeout=60
 
+# Photobooth: local diagnostics until your backend URL/token are configured.
+locket_pb_request = type=http-request, pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/generateFilteredImage(?:\?.*)?$, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/photobooth.js?v=photobooth-20261226-1, requires-body=true, max-size=2097152, timeout=60
+locket_pb_response = type=http-response, pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/generateFilteredImage(?:\?.*)?$, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/photobooth.js?v=photobooth-20261226-1, requires-body=true, max-size=2097152, timeout=60
+locket_pb_status = type=http-request, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/locket-photobooth-status(?:\/reset)?(?:\?json(?:=1)?)?$, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/photobooth.js?v=photobooth-20261226-1, timeout=10
+
 [MITM]
-hostname = %APPEND%, api.revenuecat.com, firebaseremoteconfig.googleapis.com
+hostname = %APPEND%, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net

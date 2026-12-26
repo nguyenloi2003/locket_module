@@ -1,0 +1,9 @@
+#!name=Locket Photobooth - Local Probe
+#!desc=Test script Canvas and local PNG response. No backend or private photos.
+
+[Script]
+pb_local_status = type=http-request, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/locket-photobooth-local-probe(?:\?.*)?$, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/photobooth-local-probe.js?v=20261226-1, timeout=10
+pb_local_image = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/locket-photobooth-probe\.png(?:\?.*)?$, script-path=https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/codex/photobooth-repair/photobooth-local-probe.js?v=20261226-1, requires-body=true, binary-body-mode=1, max-size=1048576, timeout=10
+
+[MITM]
+hostname = %APPEND% firebaseremoteconfig.googleapis.com

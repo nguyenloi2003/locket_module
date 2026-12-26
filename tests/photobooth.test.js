@@ -1,0 +1,113 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { execFileSync } = require("node:child_process");
+const bridge = require("../photobooth.js");
+const root = path.resolve(__dirname, "..");
+const script = fs.readFileSync(path.join(root, "photobooth.js"), "utf8");
+const source = fs.readFileSync(path.join(root, "force.js"), "utf8");
+function readCatalog(text) {
+    const start = text.indexOf("[", text.indexOf("var customPhotoboothFilters"));
+    return JSON.parse(text.slice(start, text.indexOf(";", start)));
+}
+function run(extra, configured) {
+    let code = script;
+    if (configured) code = code.replace('var PB_BACKEND_URL = "";', 'var PB_BACKEND_URL = "https://photos.example.com";').replace('var PB_BACKEND_TOKEN = "";', 'var PB_BACKEND_TOKEN = "own-backend-token-1234567890";');
+    let calls = [];
+    const store = {};
+    const context = Object.assign({ $done: x => calls.push(x), $persistentStore: { read: k => store[k] || null, write: (value, key) => { store[key] = value; return true; } } }, extra);
+    vm.runInNewContext(code, context, { timeout: 1000 });
+    return { calls, store };
+}
+const request = { url: "https://api.locketcamera.com/generateFilteredImage", method: "POST", headers: { Authorization: "Bearer LOCKET_SECRET", Cookie: "SESSION_SECRET" }, body: JSON.stringify({ data: { filterId: "photobooth_4cut", imageUrl: "https://firebasestorage.googleapis.com/p.jpg?token=PHOTO_SECRET" } }) };
+
+test("replace all ten dead Photobooth entries, preserve all 73 other entries", () => {
+    const before = readCatalog(execFileSync("git", ["show", "HEAD:force.js"], { cwd: root, encoding: "utf8" }));
+    const after = readCatalog(source);
+    assert.equal(after.length, 83);
+    assert.deepEqual(after.filter(x => x.category !== "Photobooth"), before.filter(x => x.category !== "Photobooth"));
+    const changed = after.filter(x => x.category === "Photobooth");
+    assert.equal(changed.length, 10);
+    assert.deepEqual(changed.map(x => x.id), before.filter(x => x.category === "Photobooth").map(x => x.id));
+    for (const item of changed) {
+        assert.ok(item.imageUrl.startsWith("https://raw.githubusercontent.com/nguyenloi2003/locket_module/refs/heads/"));
+        assert.ok(item.imageUrl.includes("/assets/photobooth/"));
+        assert.ok(!JSON.stringify(item).includes("mhiep20077"));
+        const asset = item.imageUrl.split("/assets/photobooth/")[1];
+        assert.ok(fs.existsSync(path.join(root, "assets/photobooth", asset)));
+    }
+});
+test("extract only known Photobooth IDs and explicit input image fields", () => {
+    assert.equal(bridge.extractShot(JSON.parse(request.body)).frameId, "photobooth_4cut");
+    assert.equal(bridge.extractShot({ filterId: "unknown_ai", imageUrl: "https://example.com/a.jpg" }), null);
+    assert.equal(bridge.extractShot({ filterId: "photobooth_4cut", iconUrl: "https://example.com/icon.png" }), null);
+    assert.equal(bridge.extractShot({ prompt: "pb_strawberry", imageUrl: "https://example.com/a.jpg" }).frameId, "frame_berry_days");
+});
+test("diagnostics do not store photo URLs, account headers, prompt values, or arbitrary keys", () => {
+    const input = JSON.parse(request.body);
+    input.data.prompt = "PRIVATE_PROMPT";
+    input.data.email = "person@example.com";
+    input.data["PRIVATE_UID_AS_KEY"] = "value";
+    const result = run({ $request: { ...request, body: JSON.stringify(input) } });
+    assert.equal(result.calls.length, 1);
+    assert.equal(result.calls[0].body, JSON.stringify(input));
+    const stored = JSON.stringify(result.store);
+    for (const secret of ["PHOTO_SECRET", "PRIVATE_PROMPT", "person@example.com", "PRIVATE_UID_AS_KEY", "LOCKET_SECRET", "SESSION_SECRET"]) assert.ok(!stored.includes(secret));
+});
+test("configured request sends only own-backend authentication and completes with real server result", () => {
+    let sent;
+    const result = run({ $request: request, $httpClient: { post: (req, callback) => {
+        sent = req;
+        callback(null, { status: 200 }, JSON.stringify({ version: 1, received: 1, required: 4, complete: false, outputUrl: "https://photos.example.com/results/" + "a".repeat(32) + ".jpg" }));
+    } } }, true);
+    assert.equal(result.calls.length, 1);
+    assert.equal(result.calls[0].response.status, 200);
+    assert.equal(sent.headers.Cookie, undefined);
+    assert.ok(!JSON.stringify(sent).includes("LOCKET_SECRET"));
+    assert.equal(JSON.parse(result.calls[0].response.body).result.photobooth.complete, false);
+});
+test("backend errors preserve original request and never fake a successful image", () => {
+    const result = run({ $request: request, $httpClient: { post: (_, callback) => callback(null, { status: 502 }, '{"error":"failed"}') } }, true);
+    assert.equal(result.calls.length, 1);
+    assert.equal(result.calls[0].response, undefined);
+    assert.equal(result.calls[0].body, request.body);
+    assert.equal(result.calls[0].headers.Authorization, request.headers.Authorization);
+});
+test("response diagnostic passes original body or bytes unchanged", () => {
+    const raw = '{"error":{"message":"PRIVATE_ERROR"}}';
+    const result = run({ $request: request, $response: { status: 403, body: raw } });
+    assert.equal(result.calls[0].body, raw);
+    assert.ok(!JSON.stringify(result.store).includes("PRIVATE_ERROR"));
+    const bytes = new Uint8Array([31, 139, 8]);
+    const binary = run({ $request: request, $response: { status: 200, bodyBytes: bytes } });
+    assert.deepEqual(binary.calls[0].bodyBytes, bytes);
+});
+test("status page and reset remain local synthetic responses", () => {
+    const result = run({ $request: { url: "https://firebaseremoteconfig.googleapis.com/locket-photobooth-status?json=1" } });
+    assert.equal(JSON.parse(result.calls[0].response.body).reason, "no_photobooth_request_seen");
+});
+
+test("local probe returns a valid embedded PNG even without DOM", () => {
+    const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
+    let result, report;
+    vm.runInNewContext(probe, { $request: { url: "https://firebaseremoteconfig.googleapis.com/locket-photobooth-probe.png" }, $response: { status: 404, body: "not found" }, $persistentStore: { write: value => { report = JSON.parse(value); } }, $done: value => { result = value; } }, { timeout: 1000 });
+    const bytes = Buffer.from(result.bodyBytes);
+    assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(bytes.readUInt32BE(16), 2);
+    assert.equal(bytes.readUInt32BE(20), 2);
+    assert.equal(report.imageSource, "embedded_fixture");
+    assert.equal(report.canvas2d, false);
+    assert.equal(result.status, 200);
+});
+
+test("probe distinguishes script Canvas encoding from browser Canvas", () => {
+    const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
+    let report, rectangles = 0;
+    vm.runInNewContext(probe, { document: { createElement: () => ({ getContext: () => ({ fillRect: () => { rectangles++; } }), toDataURL: () => "data:image/png;base64,iVBORw0KGgo=" }) }, $request: { url: "https://firebaseremoteconfig.googleapis.com/locket-photobooth-probe.png" }, $response: {}, $persistentStore: { write: value => { report = JSON.parse(value); } }, $done: () => {} }, { timeout: 1000 });
+    assert.equal(rectangles, 4);
+    assert.equal(report.imageSource, "script_canvas");
+    assert.equal(report.pngEncode, true);
+});
