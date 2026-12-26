@@ -53,9 +53,9 @@ Nếu Safari không hiện trang JSON/HTML thì cần kiểm tra đúng module, 
 
 ## Thử khả năng không cần backend trước
 
-`Photobooth-Local-Probe.module` và `photobooth-local-probe.js` là phép thử riêng, không dùng ảnh cá nhân. Sau khi publish script/module, mở `https://cdn.jsdelivr.net/locket-photobooth-local-probe` trong Safari khi bật module. Nếu bản Shadowrocket có lựa chọn engine WebView trong trình sửa script thì có thể thử engine đó cho hai entry probe.
+`Photobooth-Local-Probe.module` và `photobooth-local-probe.js` là phép thử riêng, không dùng ảnh cá nhân. Sau khi publish script/module, mở `https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@e9468191d8b17793aad2b6c2d962ea52a1acd573/probe/status.txt` trong Safari khi bật module. Nếu bản Shadowrocket có lựa chọn engine WebView trong trình sửa script thì có thể thử engine đó cho hai entry probe.
 
-Trang probe dùng cùng host CDN đã tải module, không cần gỡ chặn Firebase. Tắt module probe cũ và cập nhật bản mới để đổi host trong cả pattern lẫn MITM.
+Probe v2 dùng file CDN thật và hai hook response. Nếu chưa áp dụng hook, file vẫn tải HTTP 200 và hiện `SHADOWROCKET_PROBE_NOT_APPLIED`, không còn lỗi Invalid URL. Tắt module probe cũ khi dùng bản v2; không cần gỡ chặn Firebase.
 
 Probe kiểm tra hai việc độc lập:
 

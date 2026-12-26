@@ -1,9 +1,9 @@
-#!name=Locket Photobooth - Local Probe CDN - No Firebase
-#!desc=Canvas/local PNG probe. Both script downloads use a pinned jsDelivr copy.
+#!name=Locket Photobooth - Local Probe v2
+#!desc=Response hooks on real files. No Firebase, no private photos.
 
 [Script]
-pb_local_status = type=http-request, pattern=^https:\/\/cdn\.jsdelivr\.net\/locket-photobooth-local-probe(?:\?.*)?$, script-path=https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@d631cfe6f48f3aff6b917ffccf013268fcc9db18/photobooth-local-probe.js, timeout=10
-pb_local_image = type=http-response, pattern=^https:\/\/cdn\.jsdelivr\.net\/locket-photobooth-probe\.png(?:\?.*)?$, script-path=https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@d631cfe6f48f3aff6b917ffccf013268fcc9db18/photobooth-local-probe.js, requires-body=true, binary-body-mode=1, max-size=1048576, timeout=10
+pb_local_status = type=http-response, pattern=^https:\/\/cdn\.jsdelivr\.net\/gh\/nguyenloi2003\/locket_module@e9468191d8b17793aad2b6c2d962ea52a1acd573\/probe\/status\.txt(?:\?.*)?$, script-path=https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@e9468191d8b17793aad2b6c2d962ea52a1acd573/photobooth-local-probe.js, requires-body=true, max-size=1048576, timeout=10
+pb_local_image = type=http-response, pattern=^https:\/\/cdn\.jsdelivr\.net\/gh\/nguyenloi2003\/locket_module@e9468191d8b17793aad2b6c2d962ea52a1acd573\/probe\/color\-chart\.png(?:\?.*)?$, script-path=https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@e9468191d8b17793aad2b6c2d962ea52a1acd573/photobooth-local-probe.js, requires-body=true, binary-body-mode=1, max-size=1048576, timeout=10
 
 [MITM]
 hostname = %APPEND% cdn.jsdelivr.net

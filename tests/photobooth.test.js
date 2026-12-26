@@ -122,15 +122,41 @@ test("the legacy probe host remains supported and unrelated CDN responses are un
     assert.equal(unrelated.bodyBytes, undefined);
 });
 
-test("both installable probe modules match the non-Firebase page and image host", () => {
+test("real upstream text is rewritten using a response hook, without synthetic-request assumptions", () => {
+    const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
+    const marker = fs.readFileSync(path.join(root, "probe/status.txt"), "utf8");
+    let result;
+    vm.runInNewContext(probe, { $request: { url: "https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@fixture/probe/status.txt" }, $response: { status: 200, body: marker }, $done: value => { result = value; } }, { timeout: 1000 });
+    assert.equal(result.status, 200);
+    assert.equal(result.response, undefined);
+    assert.equal(result.headers["Content-Type"], "text/html; charset=utf-8");
+    assert.ok(result.body.includes('"htmlHookApplied": true'));
+    assert.ok(result.body.includes('img.src="color-chart.png"'));
+    assert.ok(!result.body.includes("SHADOWROCKET_PROBE_NOT_APPLIED"));
+});
+
+test("real image route is replaced with PNG rather than passing the upstream fixture unchanged", () => {
+    const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
+    let result;
+    vm.runInNewContext(probe, { $request: { url: "https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@fixture/probe/color-chart.png?t=123" }, $response: { status: 200, body: "" }, $done: value => { result = value; } }, { timeout: 1000 });
+    const bytes = Buffer.from(result.bodyBytes);
+    assert.equal(bytes.readUInt32BE(16), 2);
+    assert.equal(bytes.readUInt32BE(20), 2);
+});
+
+test("both installable probe modules use real files and response hooks on the non-Firebase host", () => {
     for (const file of ["Photobooth-Local-Probe.module", "Photobooth-Local-Probe-CDN.module"]) {
         const text = fs.readFileSync(path.join(root, file), "utf8");
         assert.ok(!text.includes("firebaseremoteconfig"));
         assert.ok(text.includes("hostname = %APPEND% cdn.jsdelivr.net"));
         const patterns = [...text.matchAll(/pattern=([^,]+), script-path=/g)].map(match => new RegExp(match[1]));
         assert.equal(patterns.length, 2);
-        assert.ok(patterns[0].test("https://cdn.jsdelivr.net/locket-photobooth-local-probe"));
-        assert.ok(patterns[1].test("https://cdn.jsdelivr.net/locket-photobooth-probe.png?t=123"));
+        assert.equal((text.match(/type=http-response/g) || []).length, 2);
+        assert.ok(!text.includes("type=http-request"));
+        const ref = /locket_module@([0-9a-f]{40})/.exec(text)[1];
+        const base = "https://cdn.jsdelivr.net/gh/nguyenloi2003/locket_module@" + ref + "/probe/";
+        assert.ok(patterns[0].test(base + "status.txt"));
+        assert.ok(patterns[1].test(base + "color-chart.png?t=123"));
         assert.ok(patterns.every(pattern => !pattern.test("https://cdn.jsdelivr.net/gh/user/repo/script.js")));
     }
 });
