@@ -33,7 +33,18 @@ def get_store():
 
 FRAMES=read_frames()
 TOKEN=os.environ.get('PHOTOBOOTH_TOKEN','')
-PUBLIC_URL=os.environ.get('PHOTOBOOTH_PUBLIC_URL',os.environ.get('RENDER_EXTERNAL_URL','')).rstrip('/')
+
+def public_url(environ):
+    explicit=environ.get('PHOTOBOOTH_PUBLIC_URL') or environ.get('RENDER_EXTERNAL_URL')
+    if explicit:return explicit.rstrip('/')
+    # Northflank supplies the public hostname for a service with one public port.
+    # Never derive installation links from untrusted Host/X-Forwarded-Host input.
+    host=environ.get('NF_HOSTS','').strip()
+    if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}',host):
+        return 'https://'+host
+    return ''
+
+PUBLIC_URL=public_url(os.environ)
 IMAGE_HOSTS=set(x.strip().lower() for x in os.environ.get('PHOTOBOOTH_IMAGE_HOSTS','firebasestorage.googleapis.com,storage.googleapis.com').split(',') if x.strip())
 SAFE_KEY=re.compile(r'^[A-Za-z0-9_-]{8,100}$')
 

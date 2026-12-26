@@ -26,7 +26,7 @@ Không dùng ping giữ thức hoặc bắt mở Safari trước khi chụp. C�
 ## Tự kiểm tra
 
 ```text
-node --test tests/photobooth.test.js
+node --test tests/photobooth.test.js tests/reference_contract.test.js
 python -m unittest discover -s tests -p "test_*.py" -v
 node tools/test_integration.js
 python tools/preview_photobooth.py

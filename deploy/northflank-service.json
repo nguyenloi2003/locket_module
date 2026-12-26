@@ -1,0 +1,21 @@
+{
+  "name": "locket-photobooth",
+  "billing": { "deploymentPlan": "nf-compute-20" },
+  "deployment": { "instances": 1, "docker": { "configType": "default" } },
+  "vcsData": {
+    "projectUrl": "https://github.com/nguyenloi2003/locket_module",
+    "projectType": "github",
+    "projectBranch": "codex/photobooth-repair"
+  },
+  "buildSettings": {
+    "dockerfile": {
+      "buildEngine": "buildkit",
+      "dockerFilePath": "/backend/Dockerfile",
+      "dockerWorkDir": "/"
+    }
+  },
+  "ports": [
+    { "name": "http", "internalPort": 8080, "public": true, "protocol": "HTTP" }
+  ],
+  "runtimeEnvironment": { "PORT": "8080", "PHOTOBOOTH_DATA_DIR": "/data" }
+}

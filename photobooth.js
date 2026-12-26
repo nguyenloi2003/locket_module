@@ -29,8 +29,10 @@ var PB_BACKEND_TOKEN = "";
     }
     function extractShot(body) {
         if (!body || typeof body !== "object" || Array.isArray(body)) return null;
-        var idPaths = ["filterId", "filter_id", "data.filterId", "data.filter_id", "filter.id", "filter.uid", "data.filter.id", "data.filter.uid", "selectedFilter.id", "data.selectedFilter.id", "prompt", "data.prompt"];
-        var imagePaths = ["imageUrl", "image_url", "photoUrl", "photo_url", "inputUrl", "input_url", "downloadUrl", "download_url", "data.imageUrl", "data.image_url", "data.photoUrl", "data.photo_url", "data.inputUrl", "data.input_url", "input.imageUrl", "input.image_url"];
+        // Additional explicit fields match ExtractPhotoURLAndFilterID in the
+        // reference repo's proxy/handler/photobooth.go. No recursive URL scan.
+        var idPaths = ["filterId", "filter_id", "filterUid", "filter_uid", "filter", "data.filterId", "data.filter_id", "data.filterUid", "data.filter_uid", "data.filter", "filter.id", "filter.uid", "data.filter.id", "data.filter.uid", "selectedFilter.id", "data.selectedFilter.id", "prompt", "data.prompt"];
+        var imagePaths = ["imageUrl", "image_url", "photoUrl", "photo_url", "inputUrl", "input_url", "downloadUrl", "download_url", "url", "data.imageUrl", "data.image_url", "data.photoUrl", "data.photo_url", "data.inputUrl", "data.input_url", "data.downloadUrl", "data.download_url", "data.url", "input.imageUrl", "input.image_url"];
         var id = null, image = null, idPath = null, imagePath = null;
         for (var i = 0; i < idPaths.length && !id; i++) {
             id = normalizeId(get(body, idPaths[i]));
@@ -97,7 +99,7 @@ var PB_BACKEND_TOKEN = "";
     }
     function resultPayload(data) {
         var urls = { outputUrl: data.outputUrl, output_url: data.outputUrl, url: data.outputUrl, imageUrl: data.outputUrl, image_url: data.outputUrl };
-        var result = Object.assign({}, urls, { data: urls, photobooth: { received: data.received, required: data.required, complete: data.complete } });
+        var result = Object.assign({}, urls, { status: 200, data: urls, photobooth: { received: data.received, required: data.required, complete: data.complete } });
         return JSON.stringify({ result: result });
     }
     function validBackend(origin) {

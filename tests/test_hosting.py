@@ -115,4 +115,10 @@ class HostingTests(unittest.TestCase):
         self.assertEqual(status,200)
         self.assertEqual(json.loads(body)['service'],'locket-photobooth')
 
+    def test_public_origin_uses_provider_config_not_request_headers(self):
+        self.assertEqual(server.public_url({'NF_HOSTS':'app.example.code.run'}),'https://app.example.code.run')
+        self.assertEqual(server.public_url({'PHOTOBOOTH_PUBLIC_URL':ORIGIN,'NF_HOSTS':'other.code.run'}),ORIGIN)
+        for value in ['bad/path','user@host.test','host.test:80','host.test,other.test','https://host.test']:
+            self.assertEqual(server.public_url({'NF_HOSTS':value}),'')
+
 if __name__=='__main__':unittest.main()

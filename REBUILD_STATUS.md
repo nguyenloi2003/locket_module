@@ -1,5 +1,11 @@
 # Bản sửa độ tin cậy — 2026-12-26
 
+## Bổ sung tương thích theo repo và hosting không ngủ
+
+Đã đối chiếu `proxy/handler/photobooth.go` và script request của các repo tham khảo: bổ sung các trường explicit `filterUid`, `filter_uid`, `filter` và URL ở root/data; response có `result.status: 200` và URL ảnh ghép trong các alias như nguồn. Test source-derived bao phủ 70 tổ hợp input và ba nhóm kiểm tra; không phải bản ghi traffic app thật. Tổng mới: 21 test Node + 18 test Python = 39, đều đạt; kiểm tra HTTP/restart cũng đạt sau thay đổi.
+
+Đã tìm Northflank Sandbox, được trang chính thức mô tả miễn phí và không ngủ; đã chuẩn bị `deploy/northflank-service.json` và tài liệu `deploy/NORTHFLANK.md`. Public URL có thể tự lấy từ `NF_HOSTS`; đã test việc ưu tiên biến explicit và từ chối hostname không hợp lệ. Chưa triển khai: trang quản trị đang yêu cầu đăng nhập; nhà cung cấp yêu cầu chủ tài khoản xác minh phương thức thanh toán. Phải kiểm tra compute/volume đều nằm trong quota Sandbox trước khi tạo. Không hứa free vô điều kiện hoặc SLA.
+
 ## Đã hoàn tất trong code
 
 - Tách trạng thái khỏi HTTP handler: SQLite tại `PHOTOBOOTH_DATA_DIR`, không giữ ảnh/phiên chỉ trong biến RAM.
