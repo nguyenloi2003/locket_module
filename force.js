@@ -2,11 +2,14 @@
 // Locket Remote Config Rewrite
 // Endpoint: firebaseremoteconfig.googleapis.com
 
-var userAgentHeader = Object.keys($request.headers).find(function (name) {
+var userAgentHeader = Object.keys($request.headers || {}).find(function (name) {
     return name.toLowerCase() === "user-agent";
 });
 var ua = userAgentHeader ? $request.headers[userAgentHeader] : null;
-var rewriteEnabled = typeof ua === "string" && ua.toLowerCase().includes("locket");
+// Firebase's SDK can send a User-Agent without the app name. The module already
+// scopes this hook to Locket's Remote Config project; use that URL as evidence.
+var isLocketRemoteConfig = /^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\//.test($request.url || "");
+var rewriteEnabled = isLocketRemoteConfig || (typeof ua === "string" && ua.toLowerCase().includes("locket"));
 console.log("[locket_rc] force.js started " + JSON.stringify({
     userAgent: ua,
     rewriteEnabled: rewriteEnabled
@@ -369,6 +372,7 @@ if (rewriteEnabled) {
     Object.assign(obj.entries, {
         "camera_filters_enabled": "true",
         "camera_filter_enabled": "true",
+        "camera_filter_sheet_enabled": "true",
         "holiday_filters_enabled": "true",
         "ai_filters_enabled": "true",
         "camera_filter_gold_only": "false",

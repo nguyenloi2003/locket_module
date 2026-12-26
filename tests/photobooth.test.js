@@ -40,6 +40,22 @@ test("replace all ten dead Photobooth entries, preserve all 73 other entries", (
         assert.ok(fs.existsSync(path.join(root, "assets/photobooth", asset)));
     }
 });
+test("Locket Remote Config enables the filter button without an app-specific User-Agent", () => {
+    const url = "https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch";
+    for (const headers of [{ "User-Agent": "FirebaseRemoteConfig/11.0 CFNetwork/1" }, {}]) {
+        let output;
+        vm.runInNewContext(source, { $request: { url, headers }, $response: { body: JSON.stringify({ entries: {} }) }, console: { log() {} }, $done: value => { output = JSON.parse(value.body); } });
+        const config = JSON.parse(output.entries.camera_filter_config);
+        assert.equal(config.showFilterButton, true);
+        assert.equal(config.sheetEnabled, true);
+        assert.equal(output.entries.camera_filter_sheet_enabled, "true");
+        assert.equal(JSON.parse(output.entries.feature_gates).camera_filter_sheet, "enabled");
+        assert.equal(config.filters.filter(x => x.category === "Photobooth").length, 10);
+    }
+    let output;
+    vm.runInNewContext(source, { $request: { url: "https://firebaseremoteconfig.googleapis.com/v1/projects/unrelated/namespaces/firebase:fetch", headers: {} }, $response: { body: '{"entries":{"keep":"unchanged"}}' }, console: { log() {} }, $done: value => { output = JSON.parse(value.body); } });
+    assert.deepEqual(output.entries, { keep: "unchanged" });
+});
 test("extract only known Photobooth IDs and explicit input image fields", () => {
     assert.equal(bridge.extractShot(JSON.parse(request.body)).frameId, "photobooth_4cut");
     assert.equal(bridge.extractShot({ filterId: "unknown_ai", imageUrl: "https://example.com/a.jpg" }), null);
