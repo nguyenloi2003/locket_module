@@ -121,3 +121,16 @@ test("the legacy probe host remains supported and unrelated CDN responses are un
     assert.equal(unrelated.body, "unrelated source");
     assert.equal(unrelated.bodyBytes, undefined);
 });
+
+test("both installable probe modules match the non-Firebase page and image host", () => {
+    for (const file of ["Photobooth-Local-Probe.module", "Photobooth-Local-Probe-CDN.module"]) {
+        const text = fs.readFileSync(path.join(root, file), "utf8");
+        assert.ok(!text.includes("firebaseremoteconfig"));
+        assert.ok(text.includes("hostname = %APPEND% cdn.jsdelivr.net"));
+        const patterns = [...text.matchAll(/pattern=([^,]+), script-path=/g)].map(match => new RegExp(match[1]));
+        assert.equal(patterns.length, 2);
+        assert.ok(patterns[0].test("https://cdn.jsdelivr.net/locket-photobooth-local-probe"));
+        assert.ok(patterns[1].test("https://cdn.jsdelivr.net/locket-photobooth-probe.png?t=123"));
+        assert.ok(patterns.every(pattern => !pattern.test("https://cdn.jsdelivr.net/gh/user/repo/script.js")));
+    }
+});

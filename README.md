@@ -35,7 +35,7 @@ Nguồn và tọa độ từng khung có trong manifest. Xem `THIRD_PARTY_NOTICE
 Sau khi các file mới được publish lên GitHub, cập nhật module và tắt các module Locket khác đang cùng sửa endpoint để tránh hai script ghi đè nhau.
 
 1. Bật module mới, mở Locket, chọn một mẫu Photobooth rồi chụp thử một ảnh.
-2. Mở Safari tới: `https://firebaseremoteconfig.googleapis.com/locket-photobooth-status`
+2. Mở Safari tới: `https://cdn.jsdelivr.net/locket-photobooth-status`
 3. Chọn **Mở báo cáo JSON**, gửi nội dung báo cáo để đối chiếu schema. Báo cáo chỉ có tên trường/kiểu dữ liệu và số lượng; không có token, URL ảnh hoặc ảnh.
 
 Các lý do có thể thấy:
@@ -53,7 +53,9 @@ Nếu Safari không hiện trang JSON/HTML thì cần kiểm tra đúng module, 
 
 ## Thử khả năng không cần backend trước
 
-`Photobooth-Local-Probe.module` và `photobooth-local-probe.js` là phép thử riêng, không dùng ảnh cá nhân. Sau khi publish script/module, mở `https://firebaseremoteconfig.googleapis.com/locket-photobooth-local-probe` trong Safari khi bật module. Nếu bản Shadowrocket có lựa chọn engine WebView trong trình sửa script thì có thể thử engine đó cho hai entry probe.
+`Photobooth-Local-Probe.module` và `photobooth-local-probe.js` là phép thử riêng, không dùng ảnh cá nhân. Sau khi publish script/module, mở `https://cdn.jsdelivr.net/locket-photobooth-local-probe` trong Safari khi bật module. Nếu bản Shadowrocket có lựa chọn engine WebView trong trình sửa script thì có thể thử engine đó cho hai entry probe.
+
+Trang probe dùng cùng host CDN đã tải module, không cần gỡ chặn Firebase. Tắt module probe cũ và cập nhật bản mới để đổi host trong cả pattern lẫn MITM.
 
 Probe kiểm tra hai việc độc lập:
 
