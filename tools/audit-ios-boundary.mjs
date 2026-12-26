@@ -37,6 +37,8 @@ for (const state of ['UPDATE', 'NO_CHANGE', 'EMPTY_CONFIG', 'NO_TEMPLATE']) {
   assert.equal(config.show_filter_button, true);
   assert.equal(config.sheetEnabled, true);
   assert.equal(config.sheet_enabled, true);
+  assert.equal(output.entries.camera_filter_picker_enabled, 'true');
+  assert.equal(output.entries.cameraFilterConfig, output.entries.camera_filter_config);
   checkedStates.push(state);
 }
 const photobooth = config.filters.filter(item => item.category === 'Photobooth');
@@ -53,7 +55,7 @@ const report = {
   backend: new URL(privateModule).origin,
   moduleRuleActive: true, moduleMatchesFirebaseSDKURL: true,
   hostedForceUsed: true, checkedStates,
-  buttonFlagsEnabled: true, photoboothFilters: photobooth.length,
+  buttonFlagsEnabled: true, pickerEnabled: true, configAliasesMatch: true, photoboothFilters: photobooth.length,
   imageURLsLoadedAndDecoded: assets.length,
   nativeConfigActivationVerified: false, nativeButtonVisibleVerified: false,
   nativeFourShotCameraVerified: false,

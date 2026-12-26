@@ -377,6 +377,7 @@ if (rewriteEnabled) {
         "camera_filters_enabled": "true",
         "camera_filter_enabled": "true",
         "camera_filter_sheet_enabled": "true",
+        "camera_filter_picker_enabled": "true",
         "holiday_filters_enabled": "true",
         "ai_filters_enabled": "true",
         "camera_filter_gold_only": "false",
@@ -460,6 +461,7 @@ if (rewriteEnabled) {
             widget_looping_mode: "never"
         }),
         camera_filter_config: JSON.stringify(locketCameraFilterConfig),
+        cameraFilterConfig: JSON.stringify(locketCameraFilterConfig),
         celebrity_filter_config: JSON.stringify(locketCelebrityFilterConfig),
         camera_roll_preview_enabled: "true",
         camera_roll_video_enabled: "true",
@@ -974,7 +976,7 @@ try {
     if (typeof $persistentStore !== "undefined") {
         var buttonConfig = JSON.parse(responseEntries.camera_filter_config || "{}");
         $persistentStore.write(JSON.stringify({
-            version: "rc-smiley-v3",
+            version: "rc-picker-v4",
             updated: new Date().toISOString(),
             rewriteApplied: rewriteEnabled,
             matchedLocketProject: isLocketRemoteConfig,
@@ -983,6 +985,8 @@ try {
             showFilterButton: buttonConfig.showFilterButton === true,
             show_filter_button: buttonConfig.show_filter_button === true,
             sheetEnabled: buttonConfig.sheetEnabled === true,
+            pickerEnabled: responseEntries.camera_filter_picker_enabled === "true",
+            configAliasesMatch: responseEntries.cameraFilterConfig === responseEntries.camera_filter_config,
             filterCount: Array.isArray(buttonConfig.filters) ? buttonConfig.filters.length : 0
         }), "LocketRemoteConfigDiagnosticV1");
     }

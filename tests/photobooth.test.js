@@ -49,6 +49,8 @@ test("Locket Remote Config enables the filter button without an app-specific Use
         assert.equal(config.showFilterButton, true);
         assert.equal(config.sheetEnabled, true);
         assert.equal(output.entries.camera_filter_sheet_enabled, "true");
+        assert.equal(output.entries.camera_filter_picker_enabled, "true");
+        assert.equal(output.entries.cameraFilterConfig, output.entries.camera_filter_config);
         assert.equal(JSON.parse(output.entries.feature_gates).camera_filter_sheet, "enabled");
         assert.equal(config.filters.filter(x => x.category === "Photobooth").length, 10);
     }
@@ -69,6 +71,8 @@ test("rewritten configs use UPDATE so Firebase does not discard entries on NO_CH
         assert.equal(diagnostic.upstreamState, state);
         assert.equal(diagnostic.rewriteApplied, true);
         assert.equal(diagnostic.show_filter_button, true);
+        assert.equal(diagnostic.pickerEnabled, true);
+        assert.equal(diagnostic.configAliasesMatch, true);
         assert.equal(diagnostic.filterCount, 83);
         // Mirrors the early NO_CHANGE return in Firebase's RCNConfigContent.m.
         const sdkReadsEntries = response => response.state === "UPDATE" ? response.entries : null;

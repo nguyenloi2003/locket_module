@@ -46,3 +46,9 @@ Cơ sở bổ sung ngoài repo: Firebase Functions iOS SDK `Functions.swift`, `m
 Thêm 3 test streaming (header hoa/thường, q=0/ưu tiên JSON, ảnh chưa đủ vẫn complete=false). 24 test bridge/reference/streaming + 8 Netlify + 18 Python đều qua, build 10 khung qua. Chưa có request thực tế của Locket để kết luận app đang dùng streaming; đây là sửa thiếu tương thích đã tái hiện, không phải chứng nhận đã hết lỗi trong app.
 
 Luồng chụp hiện tại vẫn là app chụp một ảnh → bridge → Netlify giữ phiên/ghép → trả URL kết quả. Repo mới củng cố cách gom ảnh phía server, chưa cung cấp bằng chứng cho tự chụp camera bốn lượt trong Locket iOS.
+
+## Bổ sung đối chiếu nút và ảnh tạm
+
+Chạy hai script Remote Config với cùng fixture enabled (chỉ local, không gọi server phê duyệt của tác giả) phát hiện code mình thiếu `camera_filter_picker_enabled` và alias `cameraFilterConfig`. Đã thêm hai mục này. Cờ showFilterButton/show_filter_button/sheetEnabled/sheet_enabled và các scalar còn lại trong config đã trùng từ trước; không cần thêm tên cờ phỏng đoán. Sau sửa, báo cáo `test-output/rc-comparison/report.json` có entryDiff=[], scalarDiff=[], alias khớp ở cả hai bản. Số mẫu 83 và 138 khác nhau có chủ đích, không sao chép các filter ngoài phạm vi compositor.
+
+Theo module Minh Quân, bổ sung chặn QUIC có giới hạn cho đúng ba host bị hook; không áp dụng rule UDP/443 toàn cục của họ. Ảnh ghép tạm Netlify giữ nguyên kích thước cuối, chỉ có nhãn n/4 trong khung. Trước đây footer hướng dẫn tăng chiều cao 150px; đã bỏ để không đổi tỉ lệ ảnh giữa các lượt. Kiểm thử live được mở rộng tải/đo ảnh ở cả bốn lượt; vẫn không đồng nghĩa đã quan sát camera native.

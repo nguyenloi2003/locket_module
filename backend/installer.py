@@ -25,7 +25,7 @@ def install_resource(name,origin,token):
     source=(ROOT/'locketv3.module').read_text(encoding='utf-8')
     source=re.sub(r'https://raw\.githubusercontent\.com/nguyenloi2003/locket_module/refs/heads/[^\s,]+/(force\.js|header\.js|locketfix\.js)(?:\?[^\s,]+)?',lambda m:CDN+m[1],source)
     source=re.sub(r'https://raw\.githubusercontent\.com/[^\s,]+/photobooth\.js(?:\?[^\s,]+)?',lambda _:script_url,source)
-    source=source.replace(CDN+'force.js',origin+'/install/'+install_key(token)+'/force.js?v=rc-smiley-v3')
+    source=source.replace(CDN+'force.js',origin+'/install/'+install_key(token)+'/force.js?v=rc-picker-v4')
     # Status is a real upstream HTTP 200 and a response hook, not a fake CDN URL.
     status_pattern='^'+re.escape(origin).replace('/',r'\/')+r'\/locket-photobooth-status(?:\/reset)?(?:\?json(?:=1)?)?$'
     lines=[]

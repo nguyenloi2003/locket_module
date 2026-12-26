@@ -25,7 +25,7 @@ Gói Free có quota; nếu dùng hết có thể bị pause. Không bật tự t
 
 Test ảnh màu tự tạo: 10 khung, 4 ảnh phân biệt, cold instance giữa các lượt, retry muộn, nhiều yêu cầu trùng/khác nhau đồng thời, reset, download failure, TTL/cleanup, URL nguồn/redirect allowlist, module tự điền URL/token. Các kiểm tra bridge cũ vẫn chạy bằng `node --test tests/photobooth.test.js tests/reference_contract.test.js`.
 
-**Chưa xác minh native iPhone:** chưa có capture thực tế chứng minh Locket activate Remote Config, hiện nút mặt cười, chấp nhận response synthetic của Shadowrocket và tiếp tục chụp 4 lượt. Ảnh progress hiện hướng dẫn đóng X/chụp tiếp; module mạng không tự thêm camera/countdown native vào app. Backend test thành công không chứng minh yêu cầu “mở Locket là chụp photobooth” đã hoàn tất.
+**Chưa xác minh native iPhone:** chưa có capture thực tế chứng minh Locket activate Remote Config, hiện nút mặt cười, chấp nhận response synthetic của Shadowrocket và tiếp tục chụp 4 lượt. Ảnh progress có huy hiệu n/4 trong khung; module mạng không tự thêm camera/countdown native vào app. Backend test thành công không chứng minh yêu cầu “mở Locket là chụp photobooth” đã hoàn tất.
 
 ## Kết quả triển khai 2026-12-26
 

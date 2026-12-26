@@ -25,7 +25,7 @@ const sources = [
   'https://storage.googleapis.com/download.tensorflow.org/example_images/grace_hopper.jpg',
   'https://storage.googleapis.com/cloud-samples-data/vision/face/faces.jpeg'
 ];
-const sessionId = 'live-' + crypto.randomUUID(), timings = [], responses = [];
+const sessionId = 'live-' + crypto.randomUUID(), timings = [], responses = [], dimensions = [];
 for (let n = 0; n < 4; n++) {
   const payload = { frameId: 'frame_happy_snap', sessionId, requestId: sessionId + '-' + n, imageUrl: sources[n] };
   const start = performance.now();
@@ -33,12 +33,15 @@ for (let n = 0; n < 4; n++) {
   timings.push(Math.round(performance.now() - start));
   assert.equal(output.received, n + 1); assert.equal(output.complete, n === 3);
   responses.push(output);
+  const photo = await sharp(Buffer.from(await (await read(output.outputUrl)).arrayBuffer())).metadata();
+  dimensions.push([photo.width, photo.height]);
   const retry = await (await read(origin + '/v1/shot', { method: 'POST', headers, body: JSON.stringify(payload) })).json();
   assert.deepEqual(retry, output);
 }
 const final = Buffer.from(await (await read(responses[3].outputUrl)).arrayBuffer());
 const metadata = await sharp(final).metadata();
 assert.equal(metadata.format, 'jpeg'); assert.equal(metadata.width, 1080);
+assert.ok(dimensions.every(([width, height]) => width === metadata.width && height === metadata.height), 'partial and final images keep identical dimensions');
 // Execute the actual hosted Shadowrocket script, with a real HTTPS backend
 // request. This validates bridge wiring, not the proprietary iOS runtime/UI.
 const persistent = new Map();
@@ -69,6 +72,6 @@ const streamBody = JSON.parse(streamed.response.body.slice(6).trim());
 assert.ok(streamBody.result.outputUrl.startsWith(origin + '/results/'));
 await mkdir('test-output/netlify-live', { recursive: true });
 await writeFile('test-output/netlify-live/final.jpg', final);
-const report = { backend: origin, passed: true, distinctSourceURLs: 4, duplicateRetries: 4, hostedBridgeNodeVM: true, hostedBridgeJSONAndSSE: true, received: responses.map(r => r.received), milliseconds: timings, jpeg: { width: metadata.width, height: metadata.height, bytes: final.length }, nativeLocketVerified: false };
+const report = { backend: origin, passed: true, distinctSourceURLs: 4, duplicateRetries: 4, hostedBridgeNodeVM: true, hostedBridgeJSONAndSSE: true, received: responses.map(r => r.received), imageDimensions: dimensions, milliseconds: timings, jpeg: { width: metadata.width, height: metadata.height, bytes: final.length }, nativeLocketVerified: false };
 await writeFile('test-output/netlify-live/report.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report));

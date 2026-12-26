@@ -22,9 +22,11 @@ export async function compose(frame, photos) {
   layers.push({ input: await sharp(path.join(root, frame.image)).resize(width, height).png().toBuffer(), left: 0, top: 0 });
   const preview = await sharp({ create: { width, height, channels: 3, background: '#19191e' } }).composite(layers).jpeg({ quality: 92 }).toBuffer();
   if (photos.length === 4) return preview;
-  const caption = Buffer.from(`<svg width="1080" height="150"><rect width="1080" height="150" fill="#121318"/><text x="540" y="55" text-anchor="middle" font-family="sans-serif" font-size="34" fill="white">Da nhan ${photos.length}/4 anh</text><text x="540" y="110" text-anchor="middle" font-family="sans-serif" font-size="25" fill="white">Bam X, giu nguyen khung, chup anh tiep theo</text></svg>`);
-  return sharp({ create: { width, height: height + 150, channels: 3, background: '#121318' } })
-    .composite([{ input: preview, left: 0, top: 0 }, { input: caption, left: 0, top: height }]).jpeg({ quality: 92 }).toBuffer();
+  // Keep partial and complete images at the same dimensions. A small in-frame
+  // badge shows progress without changing the aspect ratio or instructing an
+  // unverified native camera interaction.
+  const badge = Buffer.from(`<svg width="116" height="54"><rect width="116" height="54" rx="18" fill="#121318" fill-opacity="0.9"/><text x="58" y="37" text-anchor="middle" font-family="sans-serif" font-size="30" fill="white">${photos.length}/4</text></svg>`);
+  return sharp(preview).composite([{ input: badge, left: width - 132, top: 16 }]).jpeg({ quality: 92 }).toBuffer();
 }
 
 export async function downloadPhoto(value, fetcher = fetch) {

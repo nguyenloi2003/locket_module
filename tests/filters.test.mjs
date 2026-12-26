@@ -106,4 +106,9 @@ test('private module installs an exact getFilters response hook using the versio
   assert.ok(regex.test('https://us-central1-locket-4252a.cloudfunctions.net/getFilters'));
   assert.ok(!regex.test('https://api.locketcamera.com/getFiltersOther'));
   assert.ok(!regex.test('https://foreign.invalid/getFilters'));
+  const udpRules = module.split('\n').filter(line => line.startsWith('AND,'));
+  assert.equal(udpRules.length, 3);
+  for (const host of ['firebaseremoteconfig.googleapis.com', 'api.locketcamera.com', 'us-central1-locket-4252a.cloudfunctions.net']) {
+    assert.ok(udpRules.includes(`AND,((DOMAIN,${host}),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT`));
+  }
 });

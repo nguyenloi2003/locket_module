@@ -4,6 +4,12 @@
 
 Mục tiêu “mở Locket iPhone và chụp Photobooth bốn ảnh” **chưa đạt**. Triển khai Netlify giải quyết lưu trữ/ghép ảnh và bỏ bước đánh thức Render; không tự thêm điều khiển camera native.
 
+Đối chiếu bổ sung với Minh Quân: thêm `camera_filter_picker_enabled` và alias entry `cameraFilterConfig`, cùng nội dung `camera_filter_config`. Công cụ `tools/compare-reference-rc.mjs` chạy hai rewrite với cùng fixture, không có network. Sau sửa, không còn khác biệt trong nhóm cờ filter bật/chọn và các giá trị scalar của camera_filter_config được so sánh. Đây là khớp cấu hình nguồn, chưa phải xác nhận UI iPhone.
+
+Module thêm 3 rule chỉ từ chối UDP/443 cho Firebase Remote Config và hai host Locket bị hook, để app chuyển sang TCP thay vì bỏ qua HTTP hook qua QUIC. Không chặn UDP toàn hệ thống, không chặn host realtime hoặc thay khu vực tài khoản.
+
+Netlify compositor hiện giữ ảnh tạm và ảnh hoàn tất cùng kích thước khung, hiển thị huy hiệu 1/4, 2/4, 3/4 trong ảnh tạm; bỏ footer tăng chiều cao và chỉ dẫn bấm X của bản trước. API vẫn khai báo complete=false trước lượt bốn. Phiên gom bốn request riêng được giữ nguyên vì code Worker Minh Quân cũng làm như vậy.
+
 Không phát hành thêm các cờ camera đoán tên hoặc khẳng định nút đã hiện khi chưa quan sát app. Không thay bốn ảnh khác nhau bằng cách nhân một ảnh thành bốn ô.
 
 ## Đã tự kiểm tra trên bản đang phục vụ
@@ -23,7 +29,7 @@ Thiết bị Windows: không phát hiện iPhone/iPad/Apple Mobile Device hiện
 - Aqua `LocketPhotobooth.java`: có countdown, truy cập Activity/View, dispatchNativeShutterTap bằng MotionEvent, lấy preview rồi ghép Bitmap. Đây là patch Android chạy trong app; Shadowrocket script không có các API đó.
 - `Locket-Shadowrocket/Locket Filter AI/js/locket_pb_req.js`: request được chuyển tới Worker bên ngoài với một input ảnh; không có mã điều khiển camera bốn lượt trong file. Mã server Worker không có trong repo.
 - Repo kiểm tra bổ sung `Xwuan19/locket-gold-hub`, `proxy/handler/photobooth.go`: `BuildMockFilterResponse` trả URL ảnh đầu vào với các alias; không phải bộ chụp bốn ảnh. README quảng bá không phải bằng chứng chạy thực tế.
-- `photobooth.js` của dự án chỉ gửi một imageUrl cho mỗi request; `netlify/lib/store.mjs` gom bốn request riêng và tạo progress sau mỗi request. Không có tín hiệu đã được xác minh buộc camera iOS tự chụp tiếp. Luồng đóng X/chụp lại hiện là giả thiết sử dụng, không đạt yêu cầu tự động.
+- `photobooth.js` của dự án chỉ gửi một imageUrl cho mỗi request; `netlify/lib/store.mjs` gom bốn request riêng và tạo progress sau mỗi request. Không có tín hiệu đã được xác minh buộc camera iOS tự chụp tiếp. Bản trước có chỉ dẫn đóng X/chụp lại; đã bỏ chỉ dẫn chưa được xác minh này.
 
 ## Điểm chặn để nghiệm thu
 
