@@ -42,3 +42,11 @@ Backend có GET/POST `/getFilters`, dùng Bearer riêng của bộ ghép. Envelo
 Module `pb-filters-v5` thêm response hook chính xác `/getFilters` trên hai host Locket. Với HTTP 200 và envelope thành công có mảng filters, hook tải catalog riêng rồi thay các ID/alias Photobooth của mình, giữ nguyên filter khác, friend_filters, cursor và metadata app. Không đổi lỗi HTTP/application thành thành công; backend lỗi/timeout hoặc schema lạ thì giữ phản hồi gốc. Không gửi body, cookie, token Locket hay danh sách bạn bè tới API catalog. Không thay đổi phần chụp camera.
 
 6 test mới: auth/schema catalog, merge không trùng, giữ friend_filters, các vị trí envelope/host, lỗi/deadline/callback trễ, rule module. Tổng kiểm thử local: 30 bridge/reference/streaming/catalog + 8 Netlify + 18 Python = 56, đều qua. `npm run build` kiểm tra 10 khung và tạo static assets. Kiểm tra deployment thật bằng `tools/test-getfilters-live.mjs`: tải catalog, 20 PNG, chạy hosted bridge trong VM gọi HTTPS thật, chọn filter từ danh sách rồi gọi ghép ảnh/SSE; chưa phải iPhone runtime.
+
+## Chẩn đoán hook thực tế: rc-observe-v5
+
+Người dùng xác nhận chưa từng thấy nút mặt cười; không có mốc UI từng hoạt động để kết luận đây là regression. Thêm báo cáo tự động từ riêng force.js private đã cài: phiên bản, mã lỗi parse/HTTP, state trước/sau, các boolean cờ nút và số lượng filter. Không gửi URL request, body, API key, cookie, account token, UID, ảnh hoặc friend_filters. Raw GitHub force.js để cấu hình quan sát rỗng nên không gửi báo cáo. Báo cáo không chứng minh app đã activate hoặc vẽ UI.
+
+`/v1/diagnostic` GET/POST yêu cầu Bearer riêng, giới hạn 2048 byte, schema whitelist nghiêm ngặt; Blobs chỉ lưu báo cáo gần nhất kèm thời gian nhận. TTL 24 giờ, cleanup 10 phút CAS-tombstone để không xóa nhầm báo cáo mới; lỗi lịch chạy có thể làm lưu vật lý lâu hơn TTL. Không có lịch sử báo cáo/định danh thiết bị. Quan sát thất bại vẫn trả cấu hình, deadline tối đa 2,5 giây.
+
+Force xử lý invalid JSON, response HTTP lỗi và cấu trúc không hợp lệ bằng passthrough, không giả thành UPDATE thành công. Kiểm tra thêm 6 test: payload không rò dữ liệu, deadline/late callback, lỗi upstream, raw script không gửi, auth/schema/giới hạn body, TTL/cleanup. Tổng 62 test local qua. Các công cụ audit VM trên production không gắn httpClient cho force nên không phát báo cáo giả làm hoạt động iPhone.

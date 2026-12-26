@@ -2,6 +2,26 @@
 // Locket Remote Config Rewrite
 // Endpoint: firebaseremoteconfig.googleapis.com
 
+(function () {
+// Filled only by the private Netlify installer. No Locket credentials.
+var RC_OBSERVATION_URL = "";
+var RC_OBSERVATION_TOKEN = "";
+var rcObservation = { version: "rc-observe-v5", reason: "response_seen", httpStatus: Number($response.status || $response.statusCode) || null, rewriteApplied: false };
+function finishRemoteConfig(value) {
+    if (!isLocketRemoteConfig || !/^https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?\/v1\/diagnostic$/.test(RC_OBSERVATION_URL) || RC_OBSERVATION_TOKEN.length < 24 || typeof $httpClient === "undefined" || typeof $httpClient.post !== "function") return $done(value);
+    var finished = false, deadline = null;
+    function finish() {
+        if (finished) return;
+        finished = true;
+        if (deadline !== null && typeof clearTimeout === "function") clearTimeout(deadline);
+        $done(value);
+    }
+    if (typeof setTimeout === "function") deadline = setTimeout(finish, 2500);
+    try {
+        $httpClient.post({ url: RC_OBSERVATION_URL, headers: { Authorization: "Bearer " + RC_OBSERVATION_TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(rcObservation), timeout: 2 }, finish);
+    } catch (_) { finish(); }
+}
+
 var userAgentHeader = Object.keys($request.headers || {}).find(function (name) {
     return name.toLowerCase() === "user-agent";
 });
@@ -14,7 +34,15 @@ console.log("[locket_rc] force.js started " + JSON.stringify({
     userAgent: ua,
     rewriteEnabled: rewriteEnabled
 }));
-var obj = JSON.parse($response.body);
+var obj;
+try { obj = JSON.parse($response.body); } catch (_) {
+    rcObservation.reason = "invalid_json";
+    return finishRemoteConfig($response.bodyBytes !== undefined ? { bodyBytes: $response.bodyBytes } : { body: $response.body });
+}
+if ((rcObservation.httpStatus !== null && rcObservation.httpStatus !== 200) || !obj || typeof obj !== "object" || Array.isArray(obj) || obj.error || (obj.entries && (typeof obj.entries !== "object" || Array.isArray(obj.entries)))) {
+    rcObservation.reason = rcObservation.httpStatus !== null && rcObservation.httpStatus !== 200 ? "http_error" : "unexpected_shape";
+    return finishRemoteConfig($response.bodyBytes !== undefined ? { bodyBytes: $response.bodyBytes } : { body: $response.body });
+}
 var upstreamConfigState = obj.state;
 console.log("[locket_rc] response state " + JSON.stringify({
     state: obj.state == null ? null : obj.state
@@ -973,22 +1001,25 @@ console.log("[locket_rc] output durations (seconds) " + JSON.stringify({
         ? null : responseCameraRoll.trim_max_duration
 }));
 try {
-    if (typeof $persistentStore !== "undefined") {
         var buttonConfig = JSON.parse(responseEntries.camera_filter_config || "{}");
-        $persistentStore.write(JSON.stringify({
-            version: "rc-picker-v4",
-            updated: new Date().toISOString(),
+        Object.assign(rcObservation, {
+            reason: rewriteEnabled ? "rewritten" : "unrelated_request",
             rewriteApplied: rewriteEnabled,
-            matchedLocketProject: isLocketRemoteConfig,
             upstreamState: ["UPDATE", "NO_CHANGE", "EMPTY_CONFIG", "NO_TEMPLATE"].indexOf(upstreamConfigState) >= 0 ? upstreamConfigState : "other_or_missing",
-            outputState: obj.state,
+            outputState: ["UPDATE", "NO_CHANGE", "EMPTY_CONFIG", "NO_TEMPLATE"].indexOf(obj.state) >= 0 ? obj.state : "other_or_missing",
             showFilterButton: buttonConfig.showFilterButton === true,
-            show_filter_button: buttonConfig.show_filter_button === true,
             sheetEnabled: buttonConfig.sheetEnabled === true,
             pickerEnabled: responseEntries.camera_filter_picker_enabled === "true",
             configAliasesMatch: responseEntries.cameraFilterConfig === responseEntries.camera_filter_config,
             filterCount: Array.isArray(buttonConfig.filters) ? buttonConfig.filters.length : 0
-        }), "LocketRemoteConfigDiagnosticV1");
+        });
+    if (typeof $persistentStore !== "undefined") {
+        $persistentStore.write(JSON.stringify(Object.assign({}, rcObservation, {
+            updated: new Date().toISOString(),
+            matchedLocketProject: isLocketRemoteConfig,
+            show_filter_button: buttonConfig.show_filter_button === true
+        })), "LocketRemoteConfigDiagnosticV1");
     }
 } catch (_) {}
-$done({ body: JSON.stringify(obj) });
+finishRemoteConfig({ body: JSON.stringify(obj) });
+})();

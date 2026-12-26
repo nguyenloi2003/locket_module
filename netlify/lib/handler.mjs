@@ -1,6 +1,7 @@
 import { createService } from './store.mjs';
 import { equal, installKey, resource } from './installer.mjs';
 import { filterCatalog } from './catalog.mjs';
+import { saveObservation, readObservation } from './diagnostic.mjs';
 
 export function createHandler(store, options = {}) {
   const service = createService(store, options);
@@ -13,6 +14,25 @@ export function createHandler(store, options = {}) {
       const token = options.token || process.env.PHOTOBOOTH_TOKEN;
       const origin = options.origin || process.env.PHOTOBOOTH_PUBLIC_URL || process.env.URL;
       if (!token || token.length < 24 || !origin || new URL(origin).origin !== origin || !origin.startsWith('https://')) return json({ error: 'service_not_configured' }, 503);
+      if (route === '/v1/diagnostic') {
+        if (!['GET', 'POST'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
+        if (!equal(request.headers.get('authorization'), 'Bearer ' + token)) return json({ error: 'unauthorized' }, 401);
+        if (request.method === 'GET') return json({ remoteConfig: await readObservation(store) });
+        const reader = request.body?.getReader();
+        const chunks = []; let size = 0;
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            size += value.byteLength;
+            if (size > 2048) { await reader.cancel(); return json({ error: 'request_too_large' }, 413); }
+            chunks.push(Buffer.from(value));
+          }
+        }
+        const report = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        await saveObservation(store, report);
+        return json({ ok: true });
+      }
       if (route === '/getFilters') {
         if (!['GET', 'POST'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
         if (!equal(request.headers.get('authorization'), 'Bearer ' + token)) return json({ error: 'unauthorized' }, 401);
@@ -47,7 +67,7 @@ export function createHandler(store, options = {}) {
       return json({ error: 'not_found' }, 404);
     } catch (error) {
       // Do not log signed photo URLs, private module URLs or account tokens.
-      const clientError = error instanceof SyntaxError || ['invalid_request', 'image_host_not_allowed'].includes(error.message);
+      const clientError = error instanceof SyntaxError || ['invalid_request', 'invalid_observation', 'image_host_not_allowed'].includes(error.message);
       return json({ error: clientError ? 'invalid_request' : 'processing_failed_retry' }, clientError ? 400 : 503);
     }
   };

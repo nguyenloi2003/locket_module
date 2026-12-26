@@ -2,6 +2,8 @@
 
 ## Kết luận hiện tại
 
+Phản hồi thiết bị: người dùng xác nhận **từ đầu chưa thấy nút**, không phải nút từng có rồi mất sau bản mới. Bản `rc-observe-v5` thêm quan sát tự động trạng thái hook qua backend riêng để lấy bằng chứng từ lần mở app thật. Chưa có kết quả quan sát iPhone tại thời điểm viết; không gọi báo cáo chạy bằng Node là báo cáo thiết bị.
+
 Mục tiêu “mở Locket iPhone và chụp Photobooth bốn ảnh” **chưa đạt**. Triển khai Netlify giải quyết lưu trữ/ghép ảnh và bỏ bước đánh thức Render; không tự thêm điều khiển camera native.
 
 Đối chiếu bổ sung với Minh Quân: thêm `camera_filter_picker_enabled` và alias entry `cameraFilterConfig`, cùng nội dung `camera_filter_config`. Công cụ `tools/compare-reference-rc.mjs` chạy hai rewrite với cùng fixture, không có network. Sau sửa, không còn khác biệt trong nhóm cờ filter bật/chọn và các giá trị scalar của camera_filter_config được so sánh. Đây là khớp cấu hình nguồn, chưa phải xác nhận UI iPhone.

@@ -64,11 +64,14 @@ export function createService(store, { download = downloadPhoto, render = compos
     const { blobs } = await store.list();
     let cleaned = 0;
     for (const { key } of blobs) {
-      const item = await store.getWithMetadata(key, { type: key.startsWith('sessions/') ? 'json' : 'arrayBuffer' });
+      const item = await store.getWithMetadata(key, { type: key.startsWith('sessions/') || key.startsWith('diagnostics/') ? 'json' : 'arrayBuffer' });
       if (!item || !item.metadata.expires || item.metadata.expires > now()) continue;
       if (key.startsWith('results/')) { await store.delete(key); cleaned++; }
       else if (key.startsWith('sessions/')) {
         const saved = await store.setJSON(key, { photos: [], requests: {}, updated: 0 }, { onlyIfMatch: item.etag, metadata: {} });
+        if (saved.modified) cleaned++;
+      } else if (key.startsWith('diagnostics/')) {
+        const saved = await store.setJSON(key, {}, { onlyIfMatch: item.etag, metadata: {} });
         if (saved.modified) cleaned++;
       }
     }
