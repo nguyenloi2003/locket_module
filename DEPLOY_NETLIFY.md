@@ -26,3 +26,11 @@ Gói Free có quota; nếu dùng hết có thể bị pause. Không bật tự t
 Test ảnh màu tự tạo: 10 khung, 4 ảnh phân biệt, cold instance giữa các lượt, retry muộn, nhiều yêu cầu trùng/khác nhau đồng thời, reset, download failure, TTL/cleanup, URL nguồn/redirect allowlist, module tự điền URL/token. Các kiểm tra bridge cũ vẫn chạy bằng `node --test tests/photobooth.test.js tests/reference_contract.test.js`.
 
 **Chưa xác minh native iPhone:** chưa có capture thực tế chứng minh Locket activate Remote Config, hiện nút mặt cười, chấp nhận response synthetic của Shadowrocket và tiếp tục chụp 4 lượt. Ảnh progress hiện hướng dẫn đóng X/chụp tiếp; module mạng không tự thêm camera/countdown native vào app. Backend test thành công không chứng minh yêu cầu “mở Locket là chụp photobooth” đã hoàn tất.
+
+## Kết quả triển khai 2026-12-26
+
+Production: https://locket-photobooth-nguyenloi.netlify.app — project riêng trên team hiện có, không nhập thẻ hoặc nâng gói. Dashboard xác nhận build `c691028` published, 2 functions hoạt động, cleanup scheduled mỗi 10 phút; chạy thử cleanup báo invoked successfully.
+
+Kiểm thử local: 8 test Netlify + 21 test bridge/config/reference + 18 test Python đều qua. Trên HTTPS production: 4 URL ảnh mẫu công khai khác nhau, lượt nhận [1,2,3,4], 4 retry trả nguyên kết quả, JPEG 1080×1080/325210 byte. Chạy chính bridge đang phục vụ trong Node VM gọi backend thật thành công; không chuyển token tài khoản giả lập. Thời gian từng lượt ở lần thử thứ hai: 1022,1600,1040,1719 ms; chỉ là đo tại thời điểm thử, không phải SLA hay đo trên iPhone. Mã tái kiểm tra: `tools/test-netlify-live.mjs`, URL module riêng đưa qua environment, không commit secret/link private.
+
+Ảnh và báo cáo local: `test-output/netlify-live/final.jpg`, `test-output/netlify-live/report.json` (được gitignore). `nativeLocketVerified` vẫn false.
