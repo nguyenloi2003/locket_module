@@ -2,7 +2,7 @@
 
 Giữ chụp bằng app Locket và dùng Shadowrocket làm cầu nối. Không có app camera hoặc trang web chụp riêng.
 
-**Trạng thái:** đã thay 10 URL khung cũ trả 404, thêm ảnh PNG/thumbnail trong repo, bộ ghép deterministic và script bridge. Bộ kiểm thử local đạt. **Chưa chạy trên iPhone, chưa xác nhận schema request/response hiện tại của Locket và chưa triển khai backend.** Không coi việc thay asset là đã có Photobooth hoàn chỉnh.
+**Trạng thái:** đã thay 10 URL khung cũ trả 404, thêm ảnh PNG/thumbnail trong repo, bộ ghép deterministic và script bridge. Backend đã triển khai tại https://locket-photobooth-x60l.onrender.com và kiểm tra HTTP thật đủ 4 lượt, retry và tải JPEG thành công. **Chưa chạy trên iPhone, chưa xác nhận schema request/response hiện tại của Locket.** Không coi kiểm tra backend là đã xác nhận Photobooth hoạt động trong app.
 
 Nhánh thử riêng: `codex/photobooth-repair`. Không tự áp dụng lên `main`.
 
@@ -68,7 +68,7 @@ Tính năng engine WebView được nêu trong lịch sử phát hành Shadowroc
 
 ## Triển khai bộ ghép backend (hướng đã có code xử lý ảnh)
 
-**Có sẵn cấu hình Render Free, tự tạo token và link module riêng:** xem [DEPLOY_RENDER.md](DEPLOY_RENDER.md). Backend chưa được triển khai cho tới khi có tài khoản hosting đăng nhập. Không cần module thử Canvas cũ cho hướng này.
+**Có sẵn cấu hình Render Free, tự tạo token và link module riêng:** xem [DEPLOY_RENDER.md](DEPLOY_RENDER.md). Bản cá nhân đã được triển khai và kiểm tra HTTP. Không cần module thử Canvas cũ cho hướng này.
 
 Nếu dùng backend được chuẩn bị trong repo này thì backend cần HTTPS công khai để iPhone gửi request và Locket lấy ảnh kết quả. GitHub chỉ host source và ảnh khung tĩnh; GitHub Pages không chạy Python backend này.
 

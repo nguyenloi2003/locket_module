@@ -37,6 +37,19 @@ Trường hợp Node VM không có DOM vẫn hiển thị được ảnh fixture
 - File module có được Shadowrocket trên iPhone áp dụng đúng vào config đang dùng không.
 - Cơ chế MITM, engine WebView và hỗ trợ `bodyBytes` của bản Shadowrocket cụ thể.
 - Đọc/giải mã ảnh chụp, lưu nhiều lượt trong runtime iOS và việc Locket tải ảnh kết quả local.
-- Backend chưa triển khai, và chưa có kết quả chạy Photobooth end-to-end trong Locket.
+- Backend đã triển khai Render Free; chưa có kết quả chạy Photobooth end-to-end trong Locket.
+
+## Kiểm tra bản Render đã triển khai — 2026-12-26
+
+URL: https://locket-photobooth-x60l.onrender.com. Code triển khai: `8626885f5f9249e82667545feb351fd7bf1e912e`.
+
+- `/health` HTTP 200, nhận diện đúng service và 10 khung.
+- Module riêng và script cấu hình tự động đều HTTP 200. Không công bố token/link riêng trong repo.
+- Gửi 4 request HTTP thật với ảnh Labrador mẫu công khai của TensorFlow trên Google Storage: tiến độ 1/4, 2/4, 3/4, 4/4; chỉ lượt cuối báo complete.
+- Retry lượt đầu trả cùng kết quả, không tăng số ảnh.
+- Tải URL kết quả thật và giải mã JPEG 1080×1080 thành công; đã reset phiên thử.
+- Kiểm tra này dùng cùng ảnh mẫu cho bốn lượt để xác nhận đường mạng và API. Kiểm tra thứ tự bốn ảnh khác màu có trong test local.
+- 10 test Python và 14 test Node đạt. Chưa chạy Docker local vì máy không có lệnh Docker; Render đã build và chạy image thành công.
+- Không sử dụng tài khoản hoặc ảnh cá nhân Locket. Chưa kiểm chứng giao diện/endpoint thực tế trên iPhone.
 
 Nhánh `main` không được cập nhật bằng bản thử này. Cần bằng chứng từ runtime Shadowrocket thật trước khi gọi đây là bản Photobooth dùng được trên iPhone.
