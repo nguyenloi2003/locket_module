@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: locket-photobooth
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: codex/photobooth-repair
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: PHOTOBOOTH_TOKEN
+        generateValue: true

@@ -17,6 +17,7 @@ import urllib.request
 import uuid
 
 from compositor import CompositionError,compose,decode_photo,read_frames
+from installer import install_key,install_resource,setup_page
 
 MAX_BYTES=12*1024*1024
 MAX_SESSIONS=8
@@ -28,7 +29,7 @@ SESSIONS={}
 RESULTS={}
 FRAMES=read_frames()
 TOKEN=os.environ.get('PHOTOBOOTH_TOKEN','')
-PUBLIC_URL=os.environ.get('PHOTOBOOTH_PUBLIC_URL','').rstrip('/')
+PUBLIC_URL=os.environ.get('PHOTOBOOTH_PUBLIC_URL',os.environ.get('RENDER_EXTERNAL_URL','')).rstrip('/')
 IMAGE_HOSTS=set(x.strip().lower() for x in os.environ.get('PHOTOBOOTH_IMAGE_HOSTS','firebasestorage.googleapis.com,storage.googleapis.com').split(',') if x.strip())
 SAFE_KEY=re.compile(r'^[A-Za-z0-9_-]{8,100}$')
 
@@ -128,6 +129,17 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Connection','close')
         self.end_headers();self.wfile.write(raw)
 
+    def send_resource(self,body,content_type):
+        raw=body.encode('utf-8') if isinstance(body,str) else body
+        self.send_response(200)
+        self.send_header('Content-Type',content_type)
+        self.send_header('Content-Length',str(len(raw)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('X-Robots-Tag','noindex, nofollow')
+        self.end_headers();self.wfile.write(raw)
+
     def authorized(self):
         return hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+TOKEN)
 
@@ -136,6 +148,14 @@ class Handler(BaseHTTPRequestHandler):
         path=urllib.parse.urlsplit(self.path).path
         if path=='/health':
             return self.send_json(200,{'service':'locket-photobooth','frames':len(FRAMES),'version':1})
+        if path=='/':
+            return self.send_resource(setup_page(),'text/html; charset=utf-8')
+        if path.startswith('/locket-photobooth-status'):
+            return self.send_resource('SHADOWROCKET_HOOK_NOT_APPLIED\nServer is awake. Enable the Photobooth module and HTTPS decryption for this hostname.','text/plain; charset=utf-8')
+        private=re.fullmatch(r'/install/([0-9a-f]{64})/(Locket-Photobooth\.module|photobooth\.js)',path)
+        if private and len(TOKEN)>=24 and hmac.compare_digest(private[1],install_key(TOKEN)):
+            body,kind=install_resource(private[2],PUBLIC_URL,TOKEN)
+            return self.send_resource(body,kind)
         match=re.fullmatch(r'/results/([0-9a-f]{32})\.jpg',path)
         if match:
             with LOCK:
@@ -152,10 +172,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(404,{'error':'not_found'})
 
     def do_POST(self):
-        if urllib.parse.urlsplit(self.path).path!='/v1/shot':
+        path=urllib.parse.urlsplit(self.path).path
+        if path not in ('/v1/shot','/v1/install'):
             return self.send_json(404,{'error':'not_found'})
         if not TOKEN or not self.authorized():
             return self.send_json(401,{'error':'unauthorized'})
+        if path=='/v1/install':
+            # No request body is needed. Close rather than leaving unread bytes.
+            self.close_connection=True
+            return self.send_json(200,{'moduleUrl':PUBLIC_URL+'/install/'+install_key(TOKEN)+'/Locket-Photobooth.module'})
         if self.headers.get('Transfer-Encoding'):
             return self.send_json(400,{'error':'transfer_encoding_not_supported'})
         try:

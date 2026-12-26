@@ -68,6 +68,8 @@ Tính năng engine WebView được nêu trong lịch sử phát hành Shadowroc
 
 ## Triển khai bộ ghép backend (hướng đã có code xử lý ảnh)
 
+**Có sẵn cấu hình Render Free, tự tạo token và link module riêng:** xem [DEPLOY_RENDER.md](DEPLOY_RENDER.md). Backend chưa được triển khai cho tới khi có tài khoản hosting đăng nhập. Không cần module thử Canvas cũ cho hướng này.
+
 Nếu dùng backend được chuẩn bị trong repo này thì backend cần HTTPS công khai để iPhone gửi request và Locket lấy ảnh kết quả. GitHub chỉ host source và ảnh khung tĩnh; GitHub Pages không chạy Python backend này.
 
 ```text

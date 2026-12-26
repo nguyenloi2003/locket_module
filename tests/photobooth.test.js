@@ -89,6 +89,12 @@ test("status page and reset remain local synthetic responses", () => {
     const result = run({ $request: { url: "https://cdn.jsdelivr.net/locket-photobooth-status?json=1" } });
     assert.equal(JSON.parse(result.calls[0].response.body).reason, "no_photobooth_request_seen");
 });
+test("hosted status replaces the real upstream response", () => {
+    const result = run({ $request: { url: "https://photos.example.com/locket-photobooth-status?json=1" }, $response: { status: 200, body: "SHADOWROCKET_HOOK_NOT_APPLIED" } }, true);
+    assert.equal(result.calls[0].response, undefined);
+    assert.equal(JSON.parse(result.calls[0].body).backendConfigured, true);
+    assert.equal(result.calls[0].headers["Content-Type"], "application/json; charset=utf-8");
+});
 
 test("local probe returns a valid embedded PNG even without DOM", () => {
     const probe = fs.readFileSync(path.join(root, "photobooth-local-probe.js"), "utf8");
