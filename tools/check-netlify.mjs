@@ -1,6 +1,11 @@
 import { frames, compose } from '../netlify/lib/images.mjs';
 import { resource } from '../netlify/lib/installer.mjs';
 import sharp from 'sharp';
+import { cp, mkdir } from 'node:fs/promises';
+import { filterCatalog } from '../netlify/lib/catalog.mjs';
+await mkdir('public/assets', { recursive: true });
+await cp('assets/photobooth', 'public/assets/photobooth', { recursive: true });
+if (filterCatalog('https://example.netlify.app').data.filters.length !== 10) throw Error('invalid_catalog');
 const sample = await sharp({ create: { width: 320, height: 320, channels: 3, background: '#ff7700' } }).jpeg().toBuffer();
 for (const frame of Object.values(frames)) {
   const output = await compose(frame, [sample, sample, sample, sample]);

@@ -1,5 +1,6 @@
 import { createService } from './store.mjs';
 import { equal, installKey, resource } from './installer.mjs';
+import { filterCatalog } from './catalog.mjs';
 
 export function createHandler(store, options = {}) {
   const service = createService(store, options);
@@ -12,6 +13,11 @@ export function createHandler(store, options = {}) {
       const token = options.token || process.env.PHOTOBOOTH_TOKEN;
       const origin = options.origin || process.env.PHOTOBOOTH_PUBLIC_URL || process.env.URL;
       if (!token || token.length < 24 || !origin || new URL(origin).origin !== origin || !origin.startsWith('https://')) return json({ error: 'service_not_configured' }, 503);
+      if (route === '/getFilters') {
+        if (!['GET', 'POST'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
+        if (!equal(request.headers.get('authorization'), 'Bearer ' + token)) return json({ error: 'unauthorized' }, 401);
+        return json(filterCatalog(origin));
+      }
       if (route === '/v1/install' || route === '/v1/shot') {
         if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
         if (!equal(request.headers.get('authorization'), 'Bearer ' + token)) return json({ error: 'unauthorized' }, 401);

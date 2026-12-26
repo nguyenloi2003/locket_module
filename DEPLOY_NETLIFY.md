@@ -34,3 +34,11 @@ Production: https://locket-photobooth-nguyenloi.netlify.app — project riêng t
 Kiểm thử local: 8 test Netlify + 21 test bridge/config/reference + 18 test Python đều qua. Trên HTTPS production: 4 URL ảnh mẫu công khai khác nhau, lượt nhận [1,2,3,4], 4 retry trả nguyên kết quả, JPEG 1080×1080/325210 byte. Chạy chính bridge đang phục vụ trong Node VM gọi backend thật thành công; không chuyển token tài khoản giả lập. Thời gian từng lượt ở lần thử thứ hai: 1022,1600,1040,1719 ms; chỉ là đo tại thời điểm thử, không phải SLA hay đo trên iPhone. Mã tái kiểm tra: `tools/test-netlify-live.mjs`, URL module riêng đưa qua environment, không commit secret/link private.
 
 Ảnh và báo cáo local: `test-output/netlify-live/final.jpg`, `test-output/netlify-live/report.json` (được gitignore). `nativeLocketVerified` vẫn false.
+
+## Bổ sung getFilters
+
+Backend có GET/POST `/getFilters`, dùng Bearer riêng của bộ ghép. Envelope theo repo Minh Quân: `result.data.filters`, `result.data.friend_filters`, `result.status`, kèm alias `data/status`. Catalog lấy từ cùng khai báo trong force.js, giới hạn đúng 10 ID compositor hỗ trợ. Build sao chép PNG/thumbnail sang `public/assets/photobooth/` để Netlify CDN phục vụ.
+
+Module `pb-filters-v5` thêm response hook chính xác `/getFilters` trên hai host Locket. Với HTTP 200 và envelope thành công có mảng filters, hook tải catalog riêng rồi thay các ID/alias Photobooth của mình, giữ nguyên filter khác, friend_filters, cursor và metadata app. Không đổi lỗi HTTP/application thành thành công; backend lỗi/timeout hoặc schema lạ thì giữ phản hồi gốc. Không gửi body, cookie, token Locket hay danh sách bạn bè tới API catalog. Không thay đổi phần chụp camera.
+
+6 test mới: auth/schema catalog, merge không trùng, giữ friend_filters, các vị trí envelope/host, lỗi/deadline/callback trễ, rule module. Tổng kiểm thử local: 30 bridge/reference/streaming/catalog + 8 Netlify + 18 Python = 56, đều qua. `npm run build` kiểm tra 10 khung và tạo static assets. Kiểm tra deployment thật bằng `tools/test-getfilters-live.mjs`: tải catalog, 20 PNG, chạy hosted bridge trong VM gọi HTTPS thật, chọn filter từ danh sách rồi gọi ghép ảnh/SSE; chưa phải iPhone runtime.

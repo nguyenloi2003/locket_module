@@ -147,6 +147,70 @@ var PB_BACKEND_TOKEN = "";
         try { info.canvas2d = info.document && !!document.createElement("canvas").getContext("2d"); } catch (_) { info.canvas2d = false; }
         return info;
     }
+    function filterContainers(body) {
+        if (!body || typeof body !== "object" || Array.isArray(body) || body.error || body.errors) return [];
+        if (body.status !== undefined && Number(body.status) !== 200) return [];
+        if (body.result && (body.result.error || body.result.errors || (body.result.status !== undefined && Number(body.result.status) !== 200))) return [];
+        return [body, body.data, body.result && body.result.data].filter(function (item) {
+            return item && typeof item === "object" && !item.error && !item.errors && Array.isArray(item.filters);
+        });
+    }
+    function validCatalog(body) {
+        var containers = filterContainers(body);
+        var filters = containers.length ? containers[0].filters : [];
+        var seen = {};
+        if (filters.length !== IDS.length) return null;
+        for (var i = 0; i < filters.length; i++) {
+            var item = filters[i];
+            if (!item || IDS.indexOf(item.id) < 0 || seen[item.id] || item.uid !== item.id) return null;
+            seen[item.id] = true;
+            var urls = [item.imageUrl, item.iconUrl, item.overlayImageUrl, item.overlayImageURL, item.icon && item.icon.url, item.icon && item.icon.iconUrl, item.icon && item.icon.remoteImage];
+            for (var j = 0; j < urls.length; j++) {
+                if (typeof urls[j] !== "string" || urls[j].indexOf(PB_BACKEND_URL + "/assets/photobooth/") !== 0 || !/^[A-Za-z0-9_-]+\.png$/.test(urls[j].slice((PB_BACKEND_URL + "/assets/photobooth/").length))) return null;
+            }
+        }
+        return filters;
+    }
+    function handleFilters(request) {
+        function unchanged() { return $response.bodyBytes !== undefined ? { bodyBytes: $response.bodyBytes } : { body: $response.body }; }
+        var body = parseJson($response.body), containers = filterContainers(body);
+        if (Number($response.status || $response.statusCode) !== 200 || !containers.length) return $done(unchanged());
+        if (!validBackend(PB_BACKEND_URL) || PB_BACKEND_TOKEN.length < 24 || typeof $httpClient === "undefined" || typeof $httpClient.post !== "function") return $done(unchanged());
+        var finished = false, deadline = null;
+        function finish(value) {
+            if (finished) return;
+            finished = true;
+            if (deadline !== null && typeof clearTimeout === "function") clearTimeout(deadline);
+            $done(value);
+        }
+        if (typeof setTimeout === "function") deadline = setTimeout(function () {
+            diagnostic("filters_backend_timeout"); finish(unchanged());
+        }, 12000);
+        try {
+            // No account Authorization, cookies, body or friend information is
+            // sent to the catalog API. Existing native/friend filters stay local.
+            $httpClient.post({ url: PB_BACKEND_URL + "/getFilters", headers: { Authorization: "Bearer " + PB_BACKEND_TOKEN }, body: "{}", timeout: 10 }, function (error, response, text) {
+                if (finished) return;
+                var filters = validCatalog(parseJson(text));
+                if (error || Number(response && (response.status || response.statusCode)) !== 200 || !filters) {
+                    diagnostic("filters_backend_failed"); return finish(unchanged());
+                }
+                containers.forEach(function (container) {
+                    container.filters = container.filters.filter(function (item) {
+                        return !item || !(normalizeId(item.id) || normalizeId(item.uid));
+                    }).concat(filters);
+                });
+                var headers = {};
+                Object.keys($response.headers || {}).forEach(function (key) {
+                    if (["content-length", "content-encoding", "etag", "content-type", "cache-control"].indexOf(key.toLowerCase()) < 0) headers[key] = $response.headers[key];
+                });
+                headers["Content-Type"] = "application/json; charset=utf-8";
+                headers["Cache-Control"] = "no-store";
+                diagnostic("filters_merged", undefined, { filterCatalogVersion: "pb-filters-v5", photoboothFilters: filters.length });
+                finish({ body: JSON.stringify(body), headers: headers });
+            });
+        } catch (_) { finish(unchanged()); }
+    }
     function handleStatus(request) {
         if (/\/locket-photobooth-status\/reset(?:\?|$)/.test(request.url)) {
             // Rotate the session locally. Old server shots expire automatically.
@@ -163,6 +227,7 @@ var PB_BACKEND_TOKEN = "";
     }
     function main() {
         var request = $request;
+        if (typeof $response !== "undefined" && /^https:\/\/(?:api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/getFilters(?:\?.*)?$/.test(request.url)) return handleFilters(request);
         if (/^https?:\/\/(?:cdn\.jsdelivr\.net|firebaseremoteconfig\.googleapis\.com)\/locket-photobooth-status(?:\/reset)?(?:\?json(?:=1)?)?$/.test(request.url) || (validBackend(PB_BACKEND_URL) && request.url.indexOf(PB_BACKEND_URL + "/locket-photobooth-status") === 0)) {
             var statusResponse = handleStatus(request).response;
             return $done(typeof $response !== "undefined" ? { body: statusResponse.body, headers: statusResponse.headers } : { response: statusResponse });

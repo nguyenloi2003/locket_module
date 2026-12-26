@@ -7,3 +7,4 @@ test-output/
 runtime-data/
 node_modules/
 .netlify/
+public/assets/
