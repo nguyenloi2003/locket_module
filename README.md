@@ -4,6 +4,8 @@ Mục tiêu: cài một module, sau đó chụp trong Locket trên iPhone, khôn
 
 **Trạng thái: chưa xác nhận tích hợp native Locket.** Bộ ghép và giao tiếp HTTP đã có kiểm tra tự động; không coi đó là chứng nhận nút mặt cười hoặc luồng chụp trong app đã hoạt động. Bản Render Free đang chạy là môi trường thử nghiệm, không đáp ứng yêu cầu luôn sẵn sàng.
 
+**Đích triển khai hiện tại: Netlify Functions + Blobs**, xem [DEPLOY_NETLIFY.md](DEPLOY_NETLIFY.md). Không cần mở web đánh thức; có thể có độ trễ khởi tạo hàm và giới hạn gói miễn phí. Backend Python bên dưới được giữ làm bản tham chiếu/tương thích Render.
+
 ## Cấu trúc chính
 
 - `force.js`: cấu hình giao diện/filter. Bản ZIP cũ đã bật các cờ hiện nút; report hook không chứng minh app đã activate giá trị.
