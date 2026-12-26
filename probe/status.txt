@@ -1,0 +1,8 @@
+SHADOWROCKET_PROBE_NOT_APPLIED
+
+This is the real fallback file for the Photobooth runtime check.
+If Safari shows this text, the Shadowrocket response hook has not replaced it.
+The file URL works; this is not an Invalid URL error and not a Canvas result.
+
+Neu thay dong nay, hook cua Shadowrocket chua thay noi dung trang.
+Khong can doi DNS hay cai lai chung chi chi vi thong bao nay.

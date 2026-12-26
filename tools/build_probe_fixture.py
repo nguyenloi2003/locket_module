@@ -11,3 +11,6 @@ out=BytesIO();image.save(out,format='PNG')
 text=path.read_text(encoding='utf-8')
 if '__PNG_FIXTURE__' in text:
     path.write_text(text.replace('__PNG_FIXTURE__',base64.b64encode(out.getvalue()).decode('ascii')),encoding='utf-8')
+upstream=path.parent/'probe/color-chart.png'
+upstream.parent.mkdir(exist_ok=True)
+Image.new('RGB',(1,1),(128,128,128)).save(upstream)
